@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanAura — Profile & Settings</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --secondary: #38BDF8;
+      --accent: #F472B6;
+      --mint: #34D399;
+      --orange: #FB923C;
+      --red: #F87171;
+      --navy: #0F172A;
+      --bg-dark: #060B1A;
+      --bg-card: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.1);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --sidebar-w: 260px;
+      --topbar-h: 64px;
+      --glow: rgba(139,92,246,0.3);
+      --transition: 0.3s ease;
+      --font-size-base: 15px;
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #F0F4FF;
+      --bg-card: rgba(139,92,246,0.06);
+      --border: rgba(139,92,246,0.15);
+      --text-primary: #1E1B4B;
+      --text-secondary: #4C1D95;
+      --text-muted: #7C3AED;
+      --glow: rgba(139,92,246,0.15);
+      --navy: #EEF2FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: var(--font-size-base); scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.15; }
+      90%  { opacity: 0.15; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform var(--transition);
+    }
+
+    [data-theme="light"] .sidebar {
+      background: rgba(240,244,255,0.92);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+      padding: 0.5rem;
+    }
+
+    .logo-icon { font-size: 1.6rem; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all var(--transition);
+      margin-bottom: 0.25rem;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transform: translateX(4px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(56,189,248,0.15));
+      color: var(--primary);
+      border: 1px solid rgba(139,92,246,0.3);
+    }
+
+    .nav-item span:first-child { font-size: 1.1rem; }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-w);
+      right: 0;
+      height: var(--topbar-h);
+      background: rgba(6,11,26,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+      z-index: 99;
+      transition: left var(--transition), background var(--transition);
+    }
+
+    [data-theme="light"] .topbar {
+      background: rgba(240,244,255,0.92);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .topbar-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 38px; height: 38px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    #theme-toggle:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .user-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    .main-content {
+      margin-left: var(--sidebar-w);
+      margin-top: var(--topbar-h);
+      padding: 2rem;
+      flex: 1;
+      min-height: calc(100vh - var(--topbar-h));
+      transition: margin-left var(--transition);
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      transition: all var(--transition);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(139,92,246,0.3);
+      box-shadow: 0 0 30px var(--glow);
+    }
+
+    .profile-hero {
+      background: linear-gradient(135deg, rgba(139,92,246,0.25) 0%, rgba(56,189,248,0.2) 50%, rgba(244,114,182,0.15) 100%);
+      border: 1px solid rgba(139,92,246,0.35);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 240px; height: 240px;
+      background: radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .profile-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: 20%;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(56,189,248,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hero-avatar {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #fff;
+      border: 3px solid rgba(255,255,255,0.25);
+      box-shadow: 0 0 40px rgba(139,92,246,0.5);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .hero-avatar:hover { transform: scale(1.04); box-shadow: 0 0 60px rgba(139,92,246,0.7); }
+
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-camera {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 2px solid var(--bg-dark);
+      transition: transform var(--transition);
+    }
+
+    .avatar-camera:hover { transform: scale(1.15); }
+
+    #avatar-file-input { display: none; }
+
+    .hero-info { flex: 1; min-width: 200px; }
+
+    .hero-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-email {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hero-since {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .wellness-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(56,189,248,0.2));
+      border: 1px solid rgba(139,92,246,0.4);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.25);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      transition: width 0.4s ease, height 0.4s ease, opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    .btn:active::after { width: 200px; height: 200px; opacity: 0; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(139,92,246,0.55);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 16px var(--glow);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #EF4444, #DC2626);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(239,68,68,0.35);
+    }
+
+    .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(239,68,68,0.5); }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1.5px solid #EF4444;
+      color: #EF4444;
+    }
+
+    .btn-danger-outline:hover { background: rgba(239,68,68,0.1); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-mini {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1rem;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .stat-mini:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139,92,246,0.3);
+      box-shadow: 0 8px 30px var(--glow);
+    }
+
+    .stat-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      margin-top: 0.2rem;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, rgba(255,255,255,0.1) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .skeleton-text {
+      height: 2rem;
+      width: 60%;
+      margin: 0 auto 0.3rem;
+    }
+
+    .skeleton-label {
+      height: 0.7rem;
+      width: 80%;
+      margin: 0 auto;
+    }
+
+    .settings-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+    }
+
+    .tab-bar {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 1rem 1.3rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: rgba(139,92,246,0.07);
+    }
+
+    .tab-content { display: none; padding: 1.75rem; }
+    .tab-content.active { display: block; }
+
+    .form-group { margin-bottom: 1.25rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    [data-theme="light"] .form-input,
+    [data-theme="light"] .form-textarea,
+    [data-theme="light"] .form-select {
+      background: rgba(255,255,255,0.5);
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+    }
+
+    .form-input:read-only {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .form-textarea { resize: vertical; min-height: 90px; }
+
+    .form-select { appearance: none; cursor: pointer; }
+
+    .form-select option {
+      background: #1E1B4B;
+      color: #F1F5F9;
+    }
+
+    [data-theme="light"] .form-select option {
+      background: #F0F4FF;
+      color: #0F172A;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .toggle-info { flex: 1; }
+
+    .toggle-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.1rem;
+    }
+
+    .toggle-desc { font-size: 0.78rem; color: var(--text-muted); }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px; height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input { display: none; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      left: 2px; top: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .toggle-switch input:checked + .toggle-slider { background: var(--primary); border-color: var(--primary); }
+
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    .theme-pill {
+      display: flex;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem;
+      gap: 0.25rem;
+      width: fit-content;
+      margin-bottom: 1.25rem;
+    }
+
+    .theme-pill-btn {
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .theme-pill-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(139,92,246,0.4);
+    }
+
+    .color-palette {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .color-swatch {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .color-swatch:hover { transform: scale(1.15); }
+
+    .color-swatch.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--primary), 0 0 16px rgba(139,92,246,0.5);
+    }
+
+    .font-size-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .fs-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .fs-btn.active {
+      background: rgba(139,92,246,0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .theme-preview {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .preview-title {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .preview-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      flex-shrink: 0;
+    }
+
+    .preview-bar-wrap { flex: 1; }
+
+    .preview-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      width: 70%;
+      margin-bottom: 0.4rem;
+    }
+
+    .preview-bar-sm {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      width: 45%;
+    }
+
+    .danger-zone {
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+      background: rgba(239,68,68,0.05);
+    }
+
+    .danger-zone-title {
+      color: #EF4444;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 1rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.6rem;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--primary), var(--secondary), transparent);
+      border-radius: 2px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -1.65rem;
+      top: 0.75rem;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-dark);
+      box-shadow: 0 0 8px rgba(139,92,246,0.5);
+      transition: transform var(--transition);
+    }
+
+    .timeline-item:hover .timeline-dot { transform: scale(1.3); }
+
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      transition: all var(--transition);
+      cursor: default;
+    }
+
+    .timeline-card:hover {
+      border-color: rgba(139,92,246,0.3);
+      box-shadow: 0 4px 20px var(--glow);
+      transform: translateX(4px);
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-emoji { font-size: 1.5rem; }
+
+    .timeline-mood-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .timeline-date {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-snippet {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .timeline-empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .achieve-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .achieve-card.unlocked {
+      border-color: rgba(139,92,246,0.35);
+    }
+
+    .achieve-card.unlocked:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 36px var(--glow);
+      border-color: var(--primary);
+    }
+
+    .achieve-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.5);
+    }
+
+    .achieve-card.locked:hover {
+      opacity: 0.75;
+      transform: translateY(-2px);
+    }
+
+    .achieve-icon {
+      font-size: 2.6rem;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .achieve-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .achieve-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .achieve-badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-unlocked {
+      background: rgba(52,211,153,0.2);
+      color: var(--mint);
+      border: 1px solid rgba(52,211,153,0.3);
+    }
+
+    .badge-locked {
+      background: rgba(100,116,139,0.2);
+      color: var(--text-muted);
+      border: 1px solid rgba(100,116,139,0.2);
+    }
+
+    .achieve-progress {
+      margin-top: 0.6rem;
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      height: 5px;
+      overflow: hidden;
+      margin-bottom: 0.25rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 1s ease;
+    }
+
+    .progress-label { font-size: 0.7rem; color: var(--text-muted); }
+
+    .export-card {
+      background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(56,189,248,0.08));
+      border: 1px solid rgba(139,92,246,0.25);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      transition: all var(--transition);
+    }
+
+    .export-card:hover {
+      box-shadow: 0 0 30px var(--glow);
+    }
+
+    .export-icon { font-size: 3rem; margin-bottom: 0.75rem; display: block; }
+
+    .export-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .export-desc {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 440px;
+      width: 100%;
+      transform: scale(0.9) translateY(20px);
+      transition: transform var(--transition);
+    }
+
+    [data-theme="light"] .modal {
+      background: #EEF2FF;
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-body {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .modal-confirm-input {
+      width: 100%;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      margin-bottom: 1rem;
+    }
+
+    .modal-confirm-input:focus { border-color: #EF4444; }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      min-width: 260px;
+      max-width: 340px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: toastIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    [data-theme="light"] .toast { background: #EEF2FF; }
+
+    .toast.success { border-color: rgba(52,211,153,0.4); }
+    .toast.error   { border-color: rgba(239,68,68,0.4); }
+    .toast.info    { border-color: rgba(56,189,248,0.4); }
+
+    .toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    .toast-text { font-size: 0.85rem; }
+    @keyframes toastIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.removing {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    @keyframes toastOut {
+      to { transform: translateX(110%); opacity: 0; }
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+    }
+
+    .sidebar-overlay.open { display: block; }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.12s; }
+    .fade-in:nth-child(3) { animation-delay: 0.18s; }
+    .fade-in:nth-child(4) { animation-delay: 0.24s; }
+    .fade-in:nth-child(5) { animation-delay: 0.30s; }
+    .fade-in:nth-child(6) { animation-delay: 0.36s; }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay { display: block; }
+
+      .topbar {
+        left: 0;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+
+      .menu-toggle { display: flex; }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      .hero-inner { flex-direction: column; align-items: flex-start; }
+
+      .hero-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+
+      .hero-name { font-size: 1.5rem; }
+
+      .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .achievements-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.25rem 0;
+    }
+
+    .text-danger { color: #EF4444; }
+    .text-success { color: var(--mint); }
+    .text-muted-sm { font-size: 0.78rem; color: var(--text-muted); }
+
+    .info-box {
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.83rem;
+      color: var(--secondary);
+      margin-bottom: 1rem;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    [data-animations="off"] * {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🌿</span>
+      <span>KanAura</span>
+    </div>
+    <a href="dashboard.html"   class="nav-item"><span>🏠</span> Dashboard</a>
+    <a href="aibot.html"       class="nav-item"><span>🤖</span> AI Companion</a>
+    <a href="moodtracker.html" class="nav-item"><span>😊</span> Mood Tracker</a>
+    <a href="meditation.html"  class="nav-item"><span>🧘</span> Meditation</a>
+    <a href="analytics.html"   class="nav-item"><span>📊</span> Analytics</a>
+    <a href="profile.html"     class="nav-item active"><span>👤</span> Profile</a>
+  </nav>
+
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title">👤 Profile &amp; Settings</div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" onclick="ThemeManager.toggle(); applyThemeToTab();">☀️</button>
+      <div class="user-avatar" id="user-avatar">U</div>
+    </div>
+  </header>
+
+  <main class="main-content" id="main-content">
+
+    <section class="fade-in">
+      <div class="profile-hero" id="profile-hero">
+        <div class="hero-inner">
+          <div class="avatar-wrap">
+            <div class="hero-avatar" id="hero-avatar" onclick="document.getElementById('avatar-file-input').click()">
+              <span id="avatar-initial">U</span>
+            </div>
+            <div class="avatar-camera" onclick="document.getElementById('avatar-file-input').click()" title="Change Photo">📷</div>
+            <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)" />
+          </div>
+          <div class="hero-info">
+            <div class="hero-name" id="hero-name">Loading…</div>
+            <div class="hero-email" id="hero-email"><span>📧</span> <span id="hero-email-text">—</span></div>
+            <div class="hero-since" id="hero-since">Member since —</div>
+            <div class="wellness-badge" id="wellness-badge">🌿 Wellness Explorer</div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openTab('tab-profile')">✏️ Edit Profile</button>
+            <button class="btn btn-outline" onclick="handleLogout()">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-in">
+      <div class="stats-row" id="stats-row">
+        <div class="stat-mini">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="stat-current-streak">—</div>
+          <div class="stat-label">Current Streak</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-value" id="stat-longest-streak">—</div>
+          <div class="stat-label">Longest Streak</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-icon">📅</div>
+          <div class="stat-value" id="stat-last-active">—</div>
+          <div class="stat-label">Last Active</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-icon">😊</div>
+          <div class="stat-value" id="stat-moods">—</div>
+          <div class="stat-label">Moods Logged</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-panel fade-in">
+      <div class="tab-bar" id="tab-bar" role="tablist">
+        <button class="tab-btn active" id="tab-profile-btn"       onclick="openTab('tab-profile')"       role="tab">👤 Profile</button>
+        <button class="tab-btn"        id="tab-notifications-btn" onclick="openTab('tab-notifications')" role="tab">🔔 Notifications</button>
+        <button class="tab-btn"        id="tab-appearance-btn"    onclick="openTab('tab-appearance')"    role="tab">🎨 Appearance</button>
+        <button class="tab-btn"        id="tab-privacy-btn"       onclick="openTab('tab-privacy')"       role="tab">🔒 Privacy</button>
+        <button class="tab-btn"        id="tab-account-btn"       onclick="openTab('tab-account')"       role="tab">⚙️ Account</button>
+      </div>
+
+      <div class="tab-content active" id="tab-profile">
+        <div class="section-title">👤 Personal Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input type="text" class="form-input" id="inp-name" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="inp-email" placeholder="your@email.com" readonly />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          <textarea class="form-textarea" id="inp-bio" placeholder="A little about yourself…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Timezone</label>
+            <select class="form-select" id="inp-timezone">
+              <option>UTC</option>
+              <option>Asia/Kolkata</option>
+              <option>America/New_York</option>
+              <option>Europe/London</option>
+              <option>Asia/Tokyo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wellness Goal</label>
+            <select class="form-select" id="inp-goal">
+              <option>Reduce Stress</option>
+              <option>Better Sleep</option>
+              <option>Mindfulness</option>
+              <option>Emotional Balance</option>
+              <option>Focus &amp; Clarity</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+      </div>
+
+      <div class="tab-content" id="tab-notifications">
+        <div class="section-title">🔔 Notification Preferences</div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Daily Reminder</div><div class="toggle-desc">Get a nudge to meditate or log your mood.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="notif-daily" checked onchange="savePref('notif_daily', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Streak Alerts</div><div class="toggle-desc">Never break your streak with timely alerts.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="notif-streak" checked onchange="savePref('notif_streak', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Weekly Summary</div><div class="toggle-desc">A weekly digest of your wellness progress.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="notif-weekly" onchange="savePref('notif_weekly', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Achievement Unlocked</div><div class="toggle-desc">Be notified when you earn a new badge.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="notif-achieve" checked onchange="savePref('notif_achieve', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-appearance">
+        <div class="section-title">🎨 Theme &amp; Appearance</div>
+        <div class="form-group">
+          <label class="form-label">Color Mode</label>
+          <div class="theme-pill">
+            <button class="theme-pill-btn active" id="pill-dark"  onclick="setThemePill('dark')">🌙 Dark</button>
+            <button class="theme-pill-btn"        id="pill-light" onclick="setThemePill('light')">☀️ Light</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Accent Color</label>
+          <div class="color-palette">
+            <div class="color-swatch selected" style="background:#8B5CF6" onclick="setAccent('#8B5CF6',this)" title="Purple"></div>
+            <div class="color-swatch" style="background:#38BDF8" onclick="setAccent('#38BDF8',this)" title="Sky"></div>
+            <div class="color-swatch" style="background:#F472B6" onclick="setAccent('#F472B6',this)" title="Pink"></div>
+            <div class="color-swatch" style="background:#34D399" onclick="setAccent('#34D399',this)" title="Mint"></div>
+            <div class="color-swatch" style="background:#FB923C" onclick="setAccent('#FB923C',this)" title="Orange"></div>
+            <div class="color-swatch" style="background:#F87171" onclick="setAccent('#F87171',this)" title="Red"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Font Size</label>
+          <div class="font-size-btns">
+            <button class="fs-btn" id="fs-small"  onclick="setFontSize('small')">A</button>
+            <button class="fs-btn active" id="fs-medium" onclick="setFontSize('medium')">A</button>
+            <button class="fs-btn" id="fs-large"  onclick="setFontSize('large')">A</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Animations</label>
+          <div class="toggle-row" style="border:none;padding:0;">
+            <div class="toggle-info"><div class="toggle-title">Enable Animations</div><div class="toggle-desc">Turn off for a simpler, faster experience.</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="anim-toggle" checked onchange="setAnimations(this.checked)"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+        <div class="theme-preview">
+          <div class="preview-title">Preview</div>
+          <div class="preview-card">
+            <div class="preview-dot"></div>
+            <div class="preview-bar-wrap"><div class="preview-bar"></div><div class="preview-bar-sm"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-privacy">
+        <div class="section-title">🔒 Privacy &amp; Data</div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Share Anonymous Analytics</div><div class="toggle-desc">Help improve KanAura with anonymised usage data.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="priv-analytics" checked onchange="savePref('priv_analytics', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><div class="toggle-title">Public Profile</div><div class="toggle-desc">Allow others to see your wellness badges.</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="priv-public" onchange="savePref('priv_public', this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="divider"></div>
+        <div class="export-card">
+          <span class="export-icon">📦</span>
+          <div class="export-title">Export Your Data</div>
+          <div class="export-desc">Download all your mood logs, meditation sessions, and profile data as JSON.</div>
+          <button class="btn btn-outline" onclick="exportData()">⬇️ Download My Data</button>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-account">
+        <div class="section-title">⚙️ Account Management</div>
+        <div class="form-group">
+          <label class="form-label">Google Account</label>
+          <div style="display:flex;align-items:center;gap:1rem;margin-top:0.4rem;">
+            <span id="google-linked-status" style="font-size:0.9rem;color:var(--text-secondary);">Checking…</span>
+            <span class="achieve-badge" id="google-linked-badge">…</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="info-box">A reset link will be sent to your email address.</div>
+          <button class="btn btn-outline" onclick="sendPasswordReset()">📧 Send Password Reset</button>
+        </div>
+        <div class="divider"></div>
+        <div class="danger-zone">
+          <div class="danger-zone-title">⚠️ Danger Zone</div>
+          <p class="text-muted-sm" style="margin-bottom:1rem;">These actions are permanent and cannot be undone.</p>
+          <button class="btn btn-danger-outline" onclick="openModal('modal-delete-account')">🗑️ Delete Account</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-in">
+      <div class="glass-card" style="margin-bottom:1.75rem;">
+        <div class="section-title">📅 Recent Mood Journal</div>
+        <div class="timeline" id="mood-timeline"><div class="timeline-empty">Loading your journal…</div></div>
+        <div class="load-more-wrap">
+          <button class="btn btn-outline" id="load-more-btn" onclick="loadMoreMoods()" style="display:none;">Load More</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fade-in">
+      <div class="section-title">🏅 Achievements</div>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="modal-delete-account">
+    <div class="modal">
+      <div class="modal-title">🗑️ Delete Account</div>
+      <div class="modal-body">
+        This will permanently delete your account, all mood logs, and meditation history.
+        This action <strong>cannot</strong> be undone.<br><br>
+        Type <strong>DELETE</strong> to confirm.
+      </div>
+      <input type="text" class="modal-confirm-input" id="delete-confirm-input" placeholder="Type DELETE here…" />
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('modal-delete-account')">Cancel</button>
+        <button class="btn btn-danger" onclick="deleteAccount()">Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    let currentUser = null;
+    let db, auth;
+    let streakData = { currentStreak: 0, longestStreak: 0, lastStreakDate: null };
+    let moodEntries = [];
+    let meditationSessions = [];
+    let aiChats = [];
+
+    requireAuth(async user => {
+      currentUser = user;
+      db = firebase.firestore();
+      auth = firebase.auth();
+      await initProfile();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('open');
+    }
+
+    function openTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById(tabId + '-btn').classList.add('active');
+    }
+
+    async function initProfile() {
+      const initial = (currentUser.displayName || currentUser.email || 'U')[0].toUpperCase();
+      document.getElementById('user-avatar').textContent = initial;
+      document.getElementById('hero-name').textContent = currentUser.displayName || 'Wellness Seeker';
+      document.getElementById('hero-email-text').textContent = currentUser.email || '—';
+      document.getElementById('avatar-initial').textContent = initial;
+
+      const created = currentUser.metadata?.creationTime;
+      if (created) document.getElementById('hero-since').textContent = 'Member since ' + new Date(created).toLocaleDateString('en-US', { year:'numeric', month:'long' });
+
+      if (currentUser.photoURL) {
+        const mkImg = src => { const i = document.createElement('img'); i.src = src; return i; };
+        document.getElementById('hero-avatar').innerHTML = '';
+        document.getElementById('hero-avatar').appendChild(mkImg(currentUser.photoURL));
+        const av = document.getElementById('user-avatar');
+        av.innerHTML = '';
+        const i2 = mkImg(currentUser.photoURL);
+        i2.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+        av.appendChild(i2);
+      }
+
+      await Promise.all([
+        loadUserProfile(),
+        loadStreakData(),
+        loadMoodEntries(),
+        loadMeditationSessions(),
+        loadAIChats()
+      ]);
+
+      document.getElementById('inp-email').value = currentUser.email || '';
+      checkLinkedProviders(currentUser);
+      loadPreferences();
+      renderMoodTimeline();
+      renderAchievements();
+    }
+
+    async function loadUserProfile() {
+      try {
+        const doc = await db.collection('users').doc(currentUser.uid).get();
+        if (doc.exists) {
+          const d = doc.data();
+          document.getElementById('inp-name').value = d.displayName || currentUser.displayName || '';
+          document.getElementById('inp-bio').value = d.bio || '';
+          if (d.timezone) document.getElementById('inp-timezone').value = d.timezone;
+          if (d.goal) document.getElementById('inp-goal').value = d.goal;
+          if (d.badge) document.getElementById('wellness-badge').textContent = d.badge;
+        }
+      } catch(e) {
+      }
+    }
+
+    async function loadStreakData() {
+      try {
+        const result = await StreakManager.getUserStreak(currentUser.uid, db);
+        streakData = result;
+        
+        document.getElementById('stat-current-streak').textContent = streakData.currentStreak;
+        document.getElementById('stat-longest-streak').textContent = streakData.longestStreak;
+        
+        if (streakData.lastStreakDate) {
+          const lastDate = new Date(streakData.lastStreakDate);
+          document.getElementById('stat-last-active').textContent = lastDate.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        } else {
+          document.getElementById('stat-last-active').textContent = 'Never';
+        }
+      } catch(e) {
+        document.getElementById('stat-current-streak').textContent = '0';
+        document.getElementById('stat-longest-streak').textContent = '0';
+        document.getElementById('stat-last-active').textContent = '—';
+      }
+    }
+
+    async function loadMoodEntries() {
+      try {
+        const snap = await db.collection('moods')
+          .where('uid', '==', currentUser.uid)
+          .limit(100)
+          .get();
+        moodEntries = [];
+        snap.forEach(doc => moodEntries.push({ id: doc.id, ...doc.data() }));
+        if (!moodEntries.length) moodEntries = loadLocalMoodEntries();
+        moodEntries = sortMoodEntries(moodEntries);
+        document.getElementById('stat-moods').textContent = moodEntries.length;
+      } catch(e) {
+        moodEntries = loadLocalMoodEntries();
+        document.getElementById('stat-moods').textContent = moodEntries.length;
+      }
+    }
+
+    async function loadMeditationSessions() {
+      if (!currentUser) return;
+      try {
+        const snap = await db.collection('meditation_sessions')
+          .where('uid', '==', currentUser.uid)
+          .limit(100)
+          .get();
+        meditationSessions = [];
+        snap.forEach(doc => meditationSessions.push({ id: doc.id, ...doc.data() }));
+      } catch(e) {
+        meditationSessions = [];
+      }
+    }
+
+    async function loadAIChats() {
+      if (!currentUser) return;
+      try {
+        const snap = await db.collection('conversations')
+          .where('userId', '==', currentUser.uid)
+          .limit(100)
+          .get();
+        aiChats = [];
+        snap.forEach(doc => {
+          const data = doc.data();
+          if (data.msgCount > 0 || (data.messages && data.messages.length > 0)) aiChats.push(data);
+        });
+      } catch(e) {
+        aiChats = [];
+      }
+    }
+
+    function clearSkeletons() {
+      ['stat-current-streak', 'stat-longest-streak', 'stat-last-active', 'stat-moods'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.classList) el.classList.remove('skeleton', 'skeleton-text');
+      });
+    }
+
+    async function saveProfile() {
+      if (!currentUser) return;
+      const name = document.getElementById('inp-name').value.trim();
+      const bio = document.getElementById('inp-bio').value.trim();
+      const tz = document.getElementById('inp-timezone').value;
+      const goal = document.getElementById('inp-goal').value;
+      try {
+        await currentUser.updateProfile({ displayName: name });
+        await db.collection('users').doc(currentUser.uid).set({ displayName: name, bio, timezone: tz, goal, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        document.getElementById('hero-name').textContent = name || 'Wellness Seeker';
+        document.getElementById('avatar-initial').textContent = (name || 'U')[0].toUpperCase();
+        document.getElementById('user-avatar').textContent = (name || 'U')[0].toUpperCase();
+        showToast('✅ Profile saved!', 'success');
+      } catch(err) { showToast('❌ Could not save profile.', 'error'); }
+    }
+
+    async function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast('⚠️ Image must be under 2 MB.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('hero-avatar').innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;" />`;
+        showToast('📷 Avatar updated (stored locally).', 'info');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePref(key, val) { localStorage.setItem('kanaura_' + key, val ? 'on' : 'off'); showToast('✅ Preference saved.', 'success'); }
+
+    function loadPreferences() {
+      const defaults = { notif_daily:'on', notif_streak:'on', notif_achieve:'on', priv_analytics:'on' };
+      ['notif_daily','notif_streak','notif_weekly','notif_achieve','priv_analytics','priv_public'].forEach(k => {
+        const el = document.getElementById(k.replace('_','-'));
+        if (!el) return;
+        el.checked = (localStorage.getItem('kanaura_' + k) ?? (defaults[k] || 'off')) === 'on';
+      });
+    }
+
+    function applyThemeToTab() {
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+      document.getElementById('pill-dark').classList.toggle('active', isDark);
+      document.getElementById('pill-light').classList.toggle('active', !isDark);
+      const btn = document.getElementById('theme-toggle');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function setThemePill(mode) {
+      document.documentElement.setAttribute('data-theme', mode);
+      localStorage.setItem('kanaura_theme', mode);
+      applyThemeToTab();
+    }
+
+    function setAccent(color, el) {
+      document.documentElement.style.setProperty('--primary', color);
+      localStorage.setItem('kanaura_accent', color);
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      showToast('🎨 Accent color updated!', 'success');
+    }
+
+    function setFontSize(size) {
+      const sizes = { small:'13px', medium:'15px', large:'17px' };
+      document.documentElement.style.setProperty('--font-size-base', sizes[size]);
+      localStorage.setItem('kanaura_fontsize', size);
+      document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('fs-' + size).classList.add('active');
+      showToast('🔠 Font size updated!', 'success');
+    }
+
+    function setAnimations(on) {
+      document.documentElement.setAttribute('data-animations', on ? 'on' : 'off');
+      localStorage.setItem('kanaura_animations', on ? 'on' : 'off');
+    }
+
+    let moodPage = 0;
+    const moodPageSize = 5;
+    let allMoods = [];
+
+    function getMoodEntryDate(entry) {
+      if (entry.timestamp?.toDate) return entry.timestamp.toDate();
+      const rawDate = entry.localTime || entry.timestamp || entry.createdAt;
+      const date = rawDate ? new Date(rawDate) : new Date();
+      return Number.isNaN(date.getTime()) ? new Date() : date;
+    }
+
+    function sortMoodEntries(entries) {
+      return [...entries].sort((a, b) => getMoodEntryDate(b) - getMoodEntryDate(a));
+    }
+
+    function loadLocalMoodEntries() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('kanaura_moods') || '[]');
+        return sortMoodEntries(stored.filter(entry => {
+          if (!currentUser) return true;
+          return !entry.uid || entry.uid === currentUser.uid || entry.userId === currentUser.uid;
+        }));
+      } catch(e) {
+        return [];
+      }
+    }
+
+    async function renderMoodTimeline() {
+      const timeline = document.getElementById('mood-timeline');
+      try {
+        if (moodEntries.length) {
+          allMoods = sortMoodEntries(moodEntries).slice(0, 20);
+        } else {
+          const snap = await db.collection('moods').where('uid','==',currentUser.uid).limit(100).get();
+          allMoods = sortMoodEntries(snap.docs.map(d => ({ id: d.id, ...d.data() }))).slice(0, 20);
+          if (!allMoods.length) allMoods = loadLocalMoodEntries().slice(0, 20);
+        }
+        moodPage = 0;
+        renderMoodPage();
+        document.getElementById('load-more-btn').style.display = allMoods.length > moodPageSize ? 'inline-flex' : 'none';
+      } catch(e) {
+        allMoods = loadLocalMoodEntries().slice(0, 20);
+        moodPage = 0;
+        renderMoodPage();
+        document.getElementById('load-more-btn').style.display = allMoods.length > moodPageSize ? 'inline-flex' : 'none';
+        if (allMoods.length) return;
+        timeline.innerHTML = '<div class="timeline-empty">📭 No mood entries yet. <a href="moodtracker.html" style="color:var(--primary)">Log your first mood →</a></div>';
+      }
+    }
+
+    function renderMoodPage() {
+      const timeline = document.getElementById('mood-timeline');
+      const slice = allMoods.slice(0, (moodPage + 1) * moodPageSize);
+      timeline.innerHTML = '';
+      if (!slice.length) { timeline.innerHTML = '<div class="timeline-empty">📭 No mood entries yet.</div>'; return; }
+      slice.forEach(m => {
+        const date = getMoodEntryDate(m);
+        const dateStr = date.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        item.innerHTML = `
+          <div class="timeline-dot" style="background:linear-gradient(135deg,var(--primary),var(--secondary));"></div>
+          <div class="timeline-card">
+            <div class="timeline-header">
+              <span class="timeline-emoji">${m.emoji || '😐'}</span>
+              <span class="timeline-mood-label">${m.mood || 'Mood entry'}</span>
+              <span class="timeline-date">${dateStr}</span>
+            </div>
+            ${m.journal ? `<div class="timeline-snippet">${Utils.sanitize(m.journal.substring(0, 100))}${m.journal.length > 100 ? '…' : ''}</div>` : ''}
+          </div>`;
+        timeline.appendChild(item);
+      });
+    }
+
+    function loadMoreMoods() {
+      moodPage++;
+      renderMoodPage();
+      if ((moodPage + 1) * moodPageSize >= allMoods.length) document.getElementById('load-more-btn').style.display = 'none';
+    }
+
+    function renderAchievements() {
+      const grid = document.getElementById('achievements-grid');
+      const defs = [
+        { icon:'🧘', title:'First Session',  desc:'Complete your first meditation session.', key:'first_session' },
+        { icon:'🔥', title:'3-Day Streak',    desc:'Meditate 3 days in a row.',               key:'streak_3' },
+        { icon:'⭐', title:'Week Warrior',     desc:'Log a mood every day for 7 days.',        key:'week_warrior' },
+        { icon:'🌙', title:'Night Owl',        desc:'Log a session after 10 PM.',              key:'night_owl' },
+        { icon:'🌅', title:'Early Bird',       desc:'Log a session before 7 AM.',              key:'early_bird' },
+        { icon:'💎', title:'30-Day Streak',    desc:'Keep a 30-day meditation streak.',         key:'streak_30' },
+        { icon:'🎯', title:'Mood Master',      desc:'Log 50 mood entries.',                    key:'mood_50' },
+        { icon:'🌟', title:'100 Sessions',     desc:'Complete 100 meditation sessions.',        key:'sessions_100' },
+      ];
+      
+      const unlockedSet = new Set();
+      if (streakData.currentStreak >= 3) unlockedSet.add('streak_3');
+      if (streakData.longestStreak >= 30) unlockedSet.add('streak_30');
+      if (moodEntries.length >= 50) unlockedSet.add('mood_50');
+      if (meditationSessions.length >= 100) unlockedSet.add('sessions_100');
+      if (meditationSessions.length >= 1) unlockedSet.add('first_session');
+      
+      grid.innerHTML = '';
+      defs.forEach(a => {
+        const u = unlockedSet.has(a.key);
+        const card = document.createElement('div');
+        card.className = `achieve-card ${u ? 'unlocked' : 'locked'}`;
+        card.innerHTML = `<span class="achieve-icon">${a.icon}</span><div class="achieve-title">${a.title}</div><div class="achieve-desc">${a.desc}</div><span class="achieve-badge ${u ? 'badge-unlocked' : 'badge-locked'}">${u ? '✅ Unlocked' : '🔒 Locked'}</span>`;
+        grid.appendChild(card);
+      });
+    }
+
+    async function exportData() {
+      showToast('📦 Preparing your data…', 'info');
+      try {
+        const [userDoc, moodSnap, sessionSnap, convSnap] = await Promise.all([
+          db.collection('users').doc(currentUser.uid).get(),
+          db.collection('moods').where('uid','==',currentUser.uid).orderBy('timestamp','desc').get(),
+          db.collection('meditation_sessions').where('uid','==',currentUser.uid).orderBy('timestamp','desc').get(),
+          db.collection('conversations').where('userId','==',currentUser.uid).orderBy('startedAt','desc').get()
+        ]);
+        const streakDoc = await db.collection('streaks').doc(currentUser.uid).get();
+        const payload = { 
+          exportedAt: new Date().toISOString(), 
+          profile: userDoc.exists ? userDoc.data() : {}, 
+          streak: streakDoc.exists ? streakDoc.data() : {},
+          moods: moodSnap.docs.map(d => ({ id:d.id, ...d.data() })), 
+          sessions: sessionSnap.docs.map(d => ({ id:d.id, ...d.data() })),
+          conversations: convSnap.docs.map(d => ({ id:d.id, ...d.data() }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `kanaura-data-${Date.now()}.json`; a.click();
+        URL.revokeObjectURL(url);
+        showToast('✅ Data exported!', 'success');
+      } catch(e) { showToast('❌ Export failed.', 'error'); }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    async function deleteAccount() {
+      if (document.getElementById('delete-confirm-input').value.trim() !== 'DELETE') { showToast('⚠️ Type DELETE to confirm.', 'error'); return; }
+      const uid = currentUser.uid;
+      try {
+        const batches = [];
+        const moodSnap = await db.collection('moods').where('uid','==',uid).get();
+        moodSnap.docs.forEach(d => batches.push(d.ref.delete()));
+        const sessionSnap = await db.collection('meditation_sessions').where('uid','==',uid).get();
+        sessionSnap.docs.forEach(d => batches.push(d.ref.delete()));
+        const convSnap = await db.collection('conversations').where('userId','==',uid).get();
+        convSnap.docs.forEach(d => batches.push(d.ref.delete()));
+        await db.collection('streaks').doc(uid).delete();
+        await db.collection('users').doc(uid).delete();
+        await Promise.all(batches);
+        await currentUser.delete();
+        closeModal('modal-delete-account');
+        showToast('✅ Account deleted. Goodbye 💜', 'success');
+        setTimeout(() => window.location.href = 'index.html', 2000);
+      } catch(err) {
+        showToast(err.code === 'auth/requires-recent-login' ? '🔑 Please log out and log back in before deleting.' : '❌ Account deletion failed.', 'error');
+      }
+    }
+
+    async function sendPasswordReset() {
+      try { await auth.sendPasswordResetEmail(currentUser.email); showToast('📧 Password reset email sent!', 'success'); }
+      catch(err) { showToast('❌ Failed to send reset email.', 'error'); }
+    }
+
+    function checkLinkedProviders(user) {
+      const isGoogle = user.providerData.map(p => p.providerId).includes('google.com');
+      document.getElementById('google-linked-status').textContent = isGoogle ? 'Connected' : 'Not linked';
+      const badge = document.getElementById('google-linked-badge');
+      badge.textContent = isGoogle ? '✅ Linked' : '❌ Not Linked';
+      badge.className = `achieve-badge ${isGoogle ? 'badge-unlocked' : 'badge-locked'}`;
+    }
+
+    async function handleLogout() {
+      try { await auth.signOut(); showToast('👋 Signed out. See you soon!', 'info'); setTimeout(() => window.location.href = 'index.html', 1200); }
+      catch(err) { showToast('❌ Logout failed. Please try again.', 'error'); }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      toast.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span class="toast-text">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.classList.add('removing'); toast.addEventListener('animationend', () => toast.remove()); }, 3500);
+    }
+
+    (function() {
+      const c = document.getElementById('particles');
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 3;
+        p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${['#8B5CF6','#38BDF8','#F472B6'][i%3]};animation-duration:${Math.random()*20+15}s;animation-delay:-${Math.random()*20}s;`;
+        c.appendChild(p);
+      }
+    })();
+
+    ThemeManager.init();
+    applyThemeToTab();
+
+    (function() {
+      const savedColor = localStorage.getItem('kanaura_accent');
+      if (savedColor) { document.documentElement.style.setProperty('--primary', savedColor); document.querySelectorAll('.color-swatch').forEach(s => s.classList.toggle('selected', s.getAttribute('onclick')?.includes(savedColor))); }
+      const savedFS = localStorage.getItem('kanaura_fontsize') || 'medium';
+      document.documentElement.style.setProperty('--font-size-base', {small:'13px',medium:'15px',large:'17px'}[savedFS]);
+      document.querySelectorAll('.fs-btn').forEach(b => b.classList.remove('active'));
+      const fsEl = document.getElementById('fs-' + savedFS); if (fsEl) fsEl.classList.add('active');
+      const savedAnim = localStorage.getItem('kanaura_animations') !== 'off';
+      document.documentElement.setAttribute('data-animations', savedAnim ? 'on' : 'off');
+      const animEl = document.getElementById('anim-toggle'); if (animEl) animEl.checked = savedAnim;
+    })();
+  </script>
+</body>
+</html>

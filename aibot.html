@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanAura — AI Companion</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --secondary: #38BDF8;
+      --accent: #F472B6;
+      --mint: #34D399;
+      --navy: #0F172A;
+      --bg-dark: #060B1A;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --sidebar-w: 260px;
+      --topbar-h: 64px;
+      --panel-w: 300px;
+      --radius: 16px;
+      --trans: 0.3s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #F0F4FF;
+      --bg-card: rgba(139, 92, 246, 0.06);
+      --border: rgba(139, 92, 246, 0.15);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --navy: #F0F4FF;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 0 24px;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: transform var(--trans);
+      z-index: 100;
+    }
+
+    [data-theme="light"] .sidebar {
+      background: rgba(240, 244, 255, 0.92);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 24px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 8px #8B5CF6);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 24px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: all var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      border-radius: 0 3px 3px 0;
+    }
+
+    .nav-item span:first-child {
+      font-size: 1.1rem;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      backdrop-filter: blur(4px);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    [data-theme="light"] .topbar {
+      background: rgba(240, 244, 255, 0.85);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      transition: background var(--trans);
+    }
+
+    .menu-toggle:hover {
+      background: var(--bg-card);
+    }
+
+    .topbar-title {
+      flex: 1;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--trans);
+    }
+
+    #theme-toggle:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--primary);
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .chat-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 18px 28px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .aura-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .aura-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mint);
+      border: 2px solid var(--bg-dark);
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+      }
+    }
+
+    .aura-info h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .aura-info .aura-status {
+      font-size: 0.78rem;
+      color: var(--mint);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .aura-info .aura-tagline {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      transition: all var(--trans);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.12);
+    }
+
+    .btn-emotion-toggle {
+      display: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      transition: all var(--trans);
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .messages-area::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .messages-area::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages-area::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.3);
+      border-radius: 10px;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      animation: slideInMsg 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes slideInMsg {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      max-width: 72%;
+    }
+
+    .message.ai .msg-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+    }
+
+    .message.ai .msg-bubble {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 4px 18px 18px 18px;
+      padding: 14px 18px;
+      line-height: 1.6;
+      font-size: 0.93rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    [data-theme="light"] .message.ai .msg-bubble {
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.08);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      max-width: 68%;
+      flex-direction: row-reverse;
+    }
+
+    .message.user .msg-bubble {
+      background: linear-gradient(135deg, var(--primary), #6D28D9);
+      border-radius: 18px 4px 18px 18px;
+      padding: 14px 18px;
+      color: #fff;
+      line-height: 1.6;
+      font-size: 0.93rem;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35);
+    }
+
+    .msg-time {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+
+    .message.user .msg-time {
+      text-align: right;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .suggested-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: var(--primary);
+      padding: 7px 14px;
+      border-radius: 24px;
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: all var(--trans);
+      font-family: 'Inter', sans-serif;
+      backdrop-filter: blur(8px);
+    }
+
+    .chip:hover {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+    }
+
+    .ai-suggestions {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ai-suggestions .suggestion-item {
+      font-size: 0.8rem;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      align-self: flex-start;
+      animation: slideInMsg 0.3s ease both;
+    }
+
+    .typing-indicator .msg-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .typing-bubble {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 4px 18px 18px 18px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: typingBounce 1.4s infinite;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingBounce {
+
+      0%,
+      60%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.5;
+      }
+
+      30% {
+        transform: translateY(-8px);
+        opacity: 1;
+      }
+    }
+
+    .typing-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .chat-input-area {
+      padding: 16px 24px 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      min-height: 60px;
+      transition: border-color var(--trans), box-shadow var(--trans);
+    }
+
+    [data-theme="light"] .input-wrapper {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    #chat-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      resize: none;
+      min-height: 36px;
+      padding: 8px 0;
+      max-height: 140px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    #chat-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .char-counter {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      min-width: 42px;
+      text-align: right;
+      transition: color var(--trans);
+    }
+
+    .char-counter.warning {
+      color: #F59E0B;
+    }
+
+    .char-counter.danger {
+      color: #EF4444;
+    }
+
+    .btn-emoji {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 4px;
+      border-radius: 8px;
+      transition: transform var(--trans);
+      line-height: 1;
+    }
+
+    .btn-emoji:hover {
+      transform: scale(1.2);
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      transition: all var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-send:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .emoji-picker {
+      display: none;
+      position: absolute;
+      bottom: 80px;
+      left: 24px;
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      backdrop-filter: blur(20px);
+      z-index: 200;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="light"] .emoji-picker {
+      background: #fff;
+    }
+
+    .emoji-picker.open {
+      display: block;
+      animation: fadeScale 0.2s ease;
+    }
+
+    @keyframes fadeScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .emoji-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 8px;
+      transition: background var(--trans);
+    }
+
+    .emoji-btn:hover {
+      background: var(--bg-card);
+    }
+
+    .chat-input-wrap {
+      position: relative;
+    }
+
+    .emotion-panel {
+      width: var(--panel-w);
+      min-height: 0;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+      background: rgba(6, 11, 26, 0.7);
+      backdrop-filter: blur(20px);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-shrink: 0;
+      transition: transform var(--trans);
+    }
+
+    [data-theme="light"] .emotion-panel {
+      background: rgba(240, 244, 255, 0.85);
+    }
+
+    .emotion-panel::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .emotion-panel::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.3);
+      border-radius: 10px;
+    }
+
+    .panel-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-emotion {
+      text-align: center;
+      padding: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all var(--trans);
+    }
+
+    .emotion-emoji {
+      font-size: 2.8rem;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .emotion-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .emotion-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .emotion-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: capitalize;
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    [data-theme="light"] .bar-track {
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .bar-happy {
+      background: linear-gradient(90deg, #F59E0B, #FBBF24);
+    }
+
+    .bar-sad {
+      background: linear-gradient(90deg, #60A5FA, #3B82F6);
+    }
+
+    .bar-anxious {
+      background: linear-gradient(90deg, #F472B6, #EC4899);
+    }
+
+    .bar-stressed {
+      background: linear-gradient(90deg, #EF4444, #DC2626);
+    }
+
+    .bar-angry {
+      background: linear-gradient(90deg, #F97316, #EA580C);
+    }
+
+    .bar-calm {
+      background: linear-gradient(90deg, #34D399, #10B981);
+    }
+
+    .bar-motivated {
+      background: linear-gradient(90deg, #8B5CF6, #7C3AED);
+    }
+
+    .bar-lonely {
+      background: linear-gradient(90deg, #A78BFA, #8B5CF6);
+    }
+
+    .intensity-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .intensity-meter {
+      height: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      position: relative;
+    }
+
+    [data-theme="light"] .intensity-meter {
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .intensity-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--mint), var(--primary), var(--accent));
+      transition: width 0.7s ease;
+    }
+
+    .confidence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--mint);
+      padding: 6px 12px;
+      border-radius: 24px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      transition: all var(--trans);
+      cursor: default;
+    }
+
+    .suggestion-card:hover {
+      border-color: rgba(139, 92, 246, 0.4);
+      color: var(--text-primary);
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+    }
+
+    .btn-history {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      transition: all var(--trans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-history:hover {
+      color: var(--text-primary);
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 0;
+      width: min(560px, 95vw);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 40px rgba(139, 92, 246, 0.12);
+      animation: modalIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+      overflow: hidden;
+    }
+
+    [data-theme="light"] .modal-box {
+      background: #fff;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .modal-header h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-header-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .modal-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--trans);
+    }
+
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #EF4444;
+      color: #EF4444;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      padding: 20px 24px 24px;
+    }
+
+    .modal-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.3);
+      border-radius: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all var(--trans);
+      position: relative;
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .history-item-date {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .history-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .badge-msgs {
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.3);
+      color: var(--primary);
+    }
+
+    .badge-emotion {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: var(--secondary);
+    }
+
+    .history-item-preview {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 12px;
+    }
+
+    .history-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-load-chat,
+    .btn-delete-chat {
+      flex: 1;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all var(--trans);
+      border: 1px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-load-chat {
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.35);
+      color: var(--primary);
+    }
+
+    .btn-load-chat:hover {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: var(--primary);
+    }
+
+    .btn-delete-chat {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #F87171;
+    }
+
+    .btn-delete-chat:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #EF4444;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    .history-empty-icon {
+      font-size: 3rem;
+      margin-bottom: 14px;
+    }
+
+    .history-empty-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .history-empty-sub {
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(16px);
+      z-index: 999;
+      transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.4s ease;
+      opacity: 0;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    [data-theme="light"] .toast {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .ripple-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .app-shell {
+      animation: fadeInPage 0.5s ease;
+    }
+
+    @keyframes fadeInPage {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg,
+          rgba(255, 255, 255, 0.05) 25%,
+          rgba(255, 255, 255, 0.1) 50%,
+          rgba(255, 255, 255, 0.05) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: -200% 0;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .emotion-panel {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(100%);
+        z-index: 200;
+        box-shadow: -8px 0 40px rgba(0, 0, 0, 0.4);
+      }
+
+      .emotion-panel.open {
+        transform: translateX(0);
+      }
+
+      .btn-emotion-toggle {
+        display: flex;
+      }
+
+      .emotion-panel-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 199;
+        backdrop-filter: blur(4px);
+      }
+
+      .emotion-panel-overlay.open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --sidebar-w: 260px;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .chat-header {
+        padding: 14px 16px;
+      }
+
+      .messages-area {
+        padding: 16px;
+      }
+
+      .chat-input-area {
+        padding: 12px 14px 16px;
+      }
+
+      .aura-info .aura-tagline {
+        display: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .chat-header-actions {
+        gap: 6px;
+      }
+
+      .btn-ghost span:not(.icon) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🌿</span>
+        <span>KanAura</span>
+      </div>
+      <a href="dashboard.html" class="nav-item"><span>🏠</span> Dashboard</a>
+      <a href="aibot.html" class="nav-item active"><span>🤖</span> AI Companion</a>
+      <a href="moodtracker.html" class="nav-item"><span>😊</span> Mood Tracker</a>
+      <a href="meditation.html" class="nav-item"><span>🧘</span> Meditation</a>
+      <a href="analytics.html" class="nav-item"><span>📊</span> Analytics</a>
+      <a href="profile.html" class="nav-item"><span>👤</span> Profile</a>
+    </nav>
+
+    <div class="main-area">
+
+      <header class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <div class="topbar-title">AI Companion 🤖</div>
+        <div class="topbar-actions">
+          <button id="theme-toggle" onclick="ThemeManager.toggle()" aria-label="Toggle theme">☀️</button>
+          <div class="user-avatar" id="user-avatar" title="Profile">U</div>
+        </div>
+      </header>
+
+      <div class="chat-body">
+
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-header-left">
+              <div class="aura-avatar">🤖</div>
+              <div class="aura-info">
+                <h2>Aura</h2>
+                <div class="aura-status">● Online — Always Here</div>
+                <div class="aura-tagline">Empathetic • Supportive • Always Here</div>
+              </div>
+            </div>
+            <div class="chat-header-actions">
+              <button class="btn-emotion-toggle ripple-container" onclick="toggleEmotionPanel()"
+                aria-label="Show emotion analysis">
+                💜 Emotions
+              </button>
+              <button class="btn-ghost ripple-container" onclick="openHistoryModal()" title="Previous conversations">
+                📜 <span>History</span>
+              </button>
+              <button class="btn-ghost ripple-container" onclick="clearChat()" title="Clear chat">
+                🗑️ <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="messages-area" id="messages-area">
+
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-wrap">
+              <div class="emoji-picker" id="emoji-picker">
+                <div class="emoji-grid" id="emoji-grid"></div>
+              </div>
+
+              <div class="input-wrapper">
+                <textarea id="chat-input" placeholder="Share how you're feeling… 💭" rows="1" maxlength="1000"
+                  aria-label="Chat message"></textarea>
+                <div class="input-actions">
+                  <span class="char-counter" id="char-counter">0/1000</span>
+                  <button class="btn-emoji ripple-container" id="emoji-btn" onclick="toggleEmojiPicker()"
+                    aria-label="Emoji picker">😊</button>
+                  <button class="btn-send ripple-container" id="send-btn" onclick="sendMessage()"
+                    aria-label="Send message">✉️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="emotion-panel-overlay" id="emotion-panel-overlay" onclick="closeEmotionPanel()"></div>
+        <aside class="emotion-panel" id="emotion-panel" aria-label="Emotion Analysis">
+
+          <div class="panel-heading">💜 Emotion Analysis</div>
+
+          <div class="primary-emotion" id="primary-emotion-block">
+            <span class="emotion-emoji" id="primary-emotion-emoji">😌</span>
+            <div class="emotion-label" id="primary-emotion-label">Calm</div>
+            <div style="font-size:0.74rem;color:var(--text-secondary);margin-top:4px;">Primary emotion detected</div>
+          </div>
+
+          <div class="intensity-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.82rem;font-weight:600;">⚡ Intensity</span>
+              <span id="intensity-val" style="font-size:0.8rem;color:var(--text-secondary);">30%</span>
+            </div>
+            <div class="intensity-meter">
+              <div class="intensity-fill" id="intensity-fill" style="width:30%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;margin-bottom:8px;">🎯 Confidence</div>
+            <span class="confidence-badge" id="confidence-badge">✓ 85% Confident</span>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;margin-bottom:12px;">📊 Emotion Breakdown</div>
+            <div class="emotion-bars" id="emotion-bars">
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;margin-bottom:10px;">💡 Suggestions</div>
+            <div class="suggestions-list" id="suggestions-list">
+            </div>
+          </div>
+
+          <button class="btn-history ripple-container" onclick="openHistoryModal()">
+            📜 Previous Conversations
+          </button>
+
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="history-modal" role="dialog" aria-modal="true" aria-label="Previous Conversations">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📜 Previous Conversations</h3>
+        <button class="modal-close" onclick="closeHistoryModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="history-list">
+        <div class="skeleton" style="height:60px;border-radius:14px;"></div>
+        <div class="skeleton" style="height:60px;border-radius:14px;"></div>
+        <div class="skeleton" style="height:60px;border-radius:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Firebase initialization
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    let currentUser = null;
+    let isAiThinking = false;
+    let conversationId = null;
+    let messageCount = 0;
+
+    // User data for personalized AI responses
+    let userDisplayName = "";
+    let userStreakInfo = { current: 0, longest: 0 };
+    let userRecentMoods = [];
+    let userTotalMeditationMinutes = 0;
+
+    const EMOTION_EMOJIS = {
+      happy: '😊',
+      sad: '😢',
+      anxious: '😰',
+      angry: '😠',
+      stressed: '😤',
+      calm: '😌',
+      motivated: '🚀',
+      lonely: '🥺'
+    };
+
+    const FALLBACK_RESPONSES = {
+      happy: [
+        "That's wonderful to hear, {name}! 🌟 Your positive energy is truly beautiful. What's been bringing you joy today? I'd love to hear more about what's making you feel this way.",
+        "I'm so happy to see you feeling this good, {name}! 😊 Your happiness is contagious. Would you like to journal this moment or set an intention to carry this energy forward?",
+        "What a lovely mood you're in! ✨ I see you've been doing great with your streak of {streak} days — that's amazing progress! What do you think has helped you feel this positive?",
+        "Your happiness brings a smile to my face, {name}! 💜 Would you like to practice a quick gratitude exercise together? Sometimes sharing gratitude can make joy even deeper."
+      ],
+      sad: [
+        "I hear you, {name}, and I want you to know — it's completely okay to feel sad. 💙 Your feelings are valid. Would you like to talk about what's on your mind? Sometimes sharing can lighten the weight.",
+        "Sadness is a natural part of being human, and you're not alone in it. 🌧️ I'm right here with you. Would a gentle breathing exercise help right now? Or would you prefer to just talk?",
+        "I can feel the heaviness in your words, {name}. Remember that even on difficult days like this, you're still making progress. Your {streak}-day streak shows your commitment to yourself. Would you like to explore what's underneath this sadness together?"
+      ],
+      anxious: [
+        "I sense some anxiety in your words, {name}. 🌬️ Let's try something together — take a slow, deep breath in for 4 counts, hold for 7, and out for 8. How does that feel? Your body is telling you something important.",
+        "Anxiety can feel overwhelming, but you're stronger than it. 💪 The 5-4-3-2-1 grounding technique can help: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. Would you like to try it with me?",
+        "I notice from your mood history that you've been working hard on managing your anxiety. That takes real courage, {name}. What's one small thing that usually helps you feel more grounded? Let's focus on that."
+      ],
+      angry: [
+        "It sounds like you're feeling really frustrated right now, {name}. 🌊 That's completely valid. Let's take 10 slow, deep breaths together before we process this further. Anger is energy — let's channel it.",
+        "Your feelings of anger are telling you something important. 🔍 Once we're a bit calmer, let's explore what's at the root of this feeling together. What do you think triggered this response?",
+        "I understand — sometimes things feel really unfair. 😤 Would stepping outside for a few minutes of fresh air help? Physical movement can really help release that pent-up energy."
+      ],
+      stressed: [
+        "I can feel the weight you're carrying, {name}. 💆 Let's break things down into tiny, manageable steps together. What feels like the biggest stressor right now? Sometimes naming it reduces its power.",
+        "Stress is a signal that you care deeply — but you deserve rest too. ⏸️ Even a 5-minute mindful break can shift your entire perspective. I see you've meditated for {meditation} minutes total — that's wonderful progress!",
+        "You're doing so much, {name}. 🌿 Remember: you can only do one thing at a time, and that's enough. Would you like me to guide you through a quick body scan to release some of that tension?"
+      ],
+      calm: [
+        "You're radiating such peaceful energy right now, {name}. 🧘 This is a wonderful state to be in. Would you like to deepen it with a short meditation? Your {streak}-day streak shows your dedication to this practice.",
+        "Your calmness is a gift — to yourself and everyone around you. 🕊️ What positive intentions would you like to set from this centered place? I'm here to support whatever you choose.",
+        "Beautiful — you're in a state of balance. 🌿 This is the perfect time to reflect on your journey. Looking at your mood history, I can see such beautiful growth. What's one thing you're proud of?"
+      ],
+      motivated: [
+        "I love your energy, {name}! 🚀 You're in a powerful state. With your {streak}-day streak and that motivated mood, you're unstoppable. Let's channel this into your most important priority — what's the one thing that would make today amazing?",
+        "Your drive is inspiring! 🎯 Set a SMART goal right now while you feel this momentum. What will you accomplish today? And how will you celebrate when you do?",
+        "This motivated energy is gold — don't let it go to waste! ✨ Channel it into something meaningful. Looking at your recent moods, I can see you've been building up to this moment of clarity. What's calling for your attention?"
+      ],
+      lonely: [
+        "Feeling lonely can be one of the heaviest feelings, {name}. 🤗 But know this — you matter deeply, and I'm here with you right now. You're not alone in feeling this way, and it won't last forever. Would you like to talk?",
+        "Loneliness is hard, but it's also a reminder that you crave connection — and that's beautiful. 💜 Even reaching out to one person today can make a difference. What's one small way you could connect with someone today?",
+        "You're not as alone as you might feel, {name}. 🌐 Your {streak}-day streak shows your commitment to yourself — that's a powerful form of self-connection. Would you like some suggestions for connecting with communities who share your interests?"
+      ]
+    };
+
+    const EMOJIS = ['😊', '😢', '😠', '😰', '😤', '😌', '🚀', '🥺', '💜', '🌸', '✨', '🙏', '💙', '🌟', '🤗', '🌿',
+      '😭', '😅', '🥰', '😓', '🫂', '💪', '🌈', '🌊', '🧘', '🎯', '🕊️', '🌱', '🌻', '🦋', '💫', '⭐'];
+
+    // ============================================
+    // AUTHENTICATION & USER DATA LOADING
+    // ============================================
+    requireAuth(async function (user) {
+      currentUser = user;
+      userDisplayName = user.displayName || user.email?.split('@')[0] || "friend";
+
+      const av = document.getElementById('user-avatar');
+      if (av && user.displayName) av.textContent = user.displayName[0].toUpperCase();
+      else if (av && user.email) av.textContent = user.email[0].toUpperCase();
+
+      ThemeManager.init();
+      initParticles();
+      populateEmojis();
+
+      await loadUserData();
+      renderWelcomeMessage();
+      updateEmotionPanel({ primary: 'calm', scores: { calm: 100 }, intensity: 30 });
+      startConversationSession();
+    });
+
+    // ============================================
+    // LOAD USER DATA FOR PERSONALIZED AI
+    // ============================================
+    async function loadUserData() {
+      if (!currentUser) return;
+
+      try {
+        // Load streak data
+        const streakDoc = await db.collection('streaks').doc(currentUser.uid).get();
+        if (streakDoc.exists) {
+          userStreakInfo = {
+            current: streakDoc.data().currentStreak || 0,
+            longest: streakDoc.data().longestStreak || 0
+          };
+        }
+
+        // Load recent moods (last 7 days)
+        const moodsSnap = await db.collection('moods')
+          .where('uid', '==', currentUser.uid)
+          .limit(30)
+          .get();
+
+        userRecentMoods = [];
+        const recentMoodDocs = [];
+        moodsSnap.forEach(doc => {
+          const data = doc.data();
+          const date = Utils.toDate(data.timestamp || data.localTime) || new Date();
+          recentMoodDocs.push({ data, date });
+        });
+        recentMoodDocs.sort((a, b) => b.date - a.date).slice(0, 7).forEach(({ data, date }) => {
+          userRecentMoods.push({
+            date: date.toLocaleDateString(),
+            mood: data.mood || data.emotion || 'neutral',
+            value: data.value || data.score || 5
+          });
+        });
+
+        // Load total meditation minutes
+        const medSnap = await db.collection('meditation_sessions')
+          .where('uid', '==', currentUser.uid)
+          .get();
+
+        userTotalMeditationMinutes = 0;
+        medSnap.forEach(doc => {
+          const duration = doc.data().duration || 0;
+          userTotalMeditationMinutes += duration;
+        });
+
+      } catch (err) {}
+    }
+
+    // ============================================
+    // SESSION MANAGEMENT
+    // ============================================
+    async function startConversationSession() {
+      if (!currentUser || !db) return;
+      conversationId = null;
+      messageCount = 0;
+    }
+
+    async function ensureConversationDoc(firstMessageText) {
+      if (conversationId || !currentUser || !db) return;
+      try {
+        const ref = await db
+          .collection(APP_CONFIG.collections.conversations)
+          .add({
+            userId: currentUser.uid,
+            uid: currentUser.uid,
+            title: firstMessageText.slice(0, 60),
+            startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            messages: [],
+            msgCount: 0,
+            lastMessage: '',
+            emotion: 'calm'
+          });
+        conversationId = ref.id;
+      } catch (e) {
+        showToast('Could not save this conversation yet.');
+      }
+    }
+
+    async function saveMessageToFirestore(role, text, emotion) {
+      if (role === 'user') {
+        await ensureConversationDoc(text);
+      }
+      if (!conversationId || !db) return;
+      try {
+        messageCount++;
+        await db
+          .collection(APP_CONFIG.collections.conversations)
+          .doc(conversationId)
+          .update({
+            messages: firebase.firestore.FieldValue.arrayUnion({
+              role,
+              text,
+              emotion: emotion || null,
+              timestamp: new Date().toISOString()
+            }),
+            lastMessage: role === 'user' ? text.slice(0, 100) : undefined,
+            msgCount: messageCount,
+            emotion: emotion || 'calm',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+        // Update AI task completion in daily activities
+        if (role === 'assistant') {
+          await StreakManager.updateTaskCompletion(currentUser.uid, db, 'ai', true);
+        }
+
+      } catch (e) {}
+    }
+
+    // ============================================
+    // RENDER WELCOME MESSAGE WITH PERSONALIZATION
+    // ============================================
+    function renderWelcomeMessage() {
+      const area = document.getElementById('messages-area');
+
+      let welcomeText = `Hello ${userDisplayName}! I'm Aura, your AI emotional companion 🌸<br><br>`;
+      welcomeText += `I'm here to listen, support, and guide you through whatever you're feeling.<br><br>`;
+
+      if (userStreakInfo.current > 0) {
+        welcomeText += `🎉 You're on a ${userStreakInfo.current}-day streak! That's amazing commitment to your wellbeing. 💜<br><br>`;
+      }
+
+      if (userTotalMeditationMinutes > 0) {
+        welcomeText += `🧘 I see you've already completed ${Math.round(userTotalMeditationMinutes)} minutes of meditation — that's wonderful progress!<br><br>`;
+      }
+
+      welcomeText += `<strong>How are you doing today, ${userDisplayName}?</strong>`;
+
+      const msgEl = createMessageEl('ai', welcomeText);
+      area.appendChild(msgEl);
+
+      const chips = [
+        "I'm feeling anxious today",
+        "Help me calm down",
+        "I need some motivation",
+        "I'm feeling lonely",
+        "Guide me through breathing",
+        "I'm overwhelmed with stress"
+      ];
+
+      const chipWrap = document.createElement('div');
+      chipWrap.className = 'suggested-chips';
+      chipWrap.setAttribute('role', 'group');
+      chipWrap.setAttribute('aria-label', 'Suggested prompts');
+
+      chips.forEach(text => {
+        const btn = document.createElement('button');
+        btn.className = 'chip ripple-container';
+        btn.textContent = text;
+        btn.onclick = () => insertChip(text);
+        addRipple(btn);
+        chipWrap.appendChild(btn);
+      });
+
+      area.appendChild(chipWrap);
+      scrollToBottom();
+    }
+
+    function insertChip(text) {
+      const input = document.getElementById('chat-input');
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    }
+
+    // ============================================
+    // SEND MESSAGE WITH PERSONALIZED CONTEXT
+    // ============================================
+    async function sendMessage() {
+      if (isAiThinking) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+      updateCharCounter(0);
+      document.getElementById('send-btn').disabled = true;
+
+      document.querySelectorAll('.suggested-chips').forEach(el => el.remove());
+
+      const emotion = EmotionEngine.detect(text);
+      const history = getRecentHistoryFromDOM();
+
+      appendUserMessage(text);
+      saveMessageToFirestore('user', text, emotion.primary);
+      updateEmotionPanel(emotion);
+
+      isAiThinking = true;
+      const typingEl = showTypingIndicator();
+
+      const minDelay = new Promise(r => setTimeout(r, 1600));
+
+      let aiText = null;
+      let suggestions = null;
+
+      try {
+        // Prepare personalized context for AI
+        const userContext = {
+          message: text,
+          emotion: emotion.primary,
+          history: history,
+          userName: userDisplayName,
+          streakInfo: userStreakInfo,
+          recentMoods: userRecentMoods,
+          meditationMinutes: Math.round(userTotalMeditationMinutes)
+        };
+
+        const result = await Promise.race([
+          callAppsScript(userContext),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))
+        ]);
+        aiText = result.reply || result.message || null;
+        suggestions = result.suggestions || null;
+        await minDelay;
+      } catch (err) {
+        await minDelay;
+
+        let pool = FALLBACK_RESPONSES[emotion.primary] || FALLBACK_RESPONSES.calm;
+        let fallbackText = pool[Math.floor(Math.random() * pool.length)];
+        fallbackText = fallbackText.replace(/{name}/g, userDisplayName);
+        fallbackText = fallbackText.replace(/{streak}/g, userStreakInfo.current);
+        fallbackText = fallbackText.replace(/{meditation}/g, Math.round(userTotalMeditationMinutes));
+        aiText = fallbackText;
+        suggestions = EmotionEngine.getSuggestions(emotion.primary);
+      }
+
+      typingEl.remove();
+      isAiThinking = false;
+      document.getElementById('send-btn').disabled = false;
+
+      appendAiMessage(aiText, suggestions);
+      saveMessageToFirestore('assistant', aiText, emotion.primary);
+
+      if (suggestions) updateEmotionSuggestions(suggestions);
+
+      // Refresh user data after chat (to update streak for next time)
+      await loadUserData();
+    }
+
+    function getRecentHistoryFromDOM() {
+      const messageEls = document.querySelectorAll('#messages-area .message');
+      const history = [];
+
+      const startIdx = Math.max(0, messageEls.length - 8);
+      for (let i = startIdx; i < messageEls.length; i++) {
+        const el = messageEls[i];
+        const isUser = el.classList.contains('user');
+        const bubble = el.querySelector('.msg-bubble');
+
+        if (bubble) {
+          const clone = bubble.cloneNode(true);
+          const suggestions = clone.querySelector('.ai-suggestions');
+          if (suggestions) {
+            suggestions.remove();
+          }
+
+          let text = clone.innerText || clone.textContent || "";
+          text = text.trim();
+
+          if (text) {
+            history.push({
+              role: isUser ? "user" : "model",
+              content: text
+            });
+          }
+        }
+      }
+      return history;
+    }
+
+    async function callAppsScript(userContext) {
+      const payload = {
+        message: userContext.message,
+        emotion: userContext.emotion,
+        history: userContext.history,
+        userId: currentUser?.uid,
+        userName: userContext.userName,
+        streakInfo: userContext.streakInfo,
+        recentMoods: userContext.recentMoods,
+        meditationMinutes: userContext.meditationMinutes
+      };
+
+      const resp = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    function createMessageEl(role, htmlContent) {
+      const wrap = document.createElement('div');
+      wrap.className = `message ${role}`;
+
+      if (role === 'ai') {
+        const avatar = document.createElement('div');
+        avatar.className = 'msg-avatar';
+        avatar.textContent = '🤖';
+        wrap.appendChild(avatar);
+      }
+
+      const inner = document.createElement('div');
+      inner.className = 'msg-content';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.innerHTML = htmlContent;
+      inner.appendChild(bubble);
+
+      const time = document.createElement('div');
+      time.className = 'msg-time';
+      time.textContent = Utils.formatTime();
+      inner.appendChild(time);
+
+      wrap.appendChild(inner);
+      return wrap;
+    }
+
+    function appendUserMessage(text) {
+      const area = document.getElementById('messages-area');
+      const el = createMessageEl('user', Utils.sanitize(text));
+      area.appendChild(el);
+      scrollToBottom();
+    }
+
+    function appendAiMessage(text, suggestions) {
+      const area = document.getElementById('messages-area');
+      messageCount++;
+
+      let html = text.replace(/\n/g, '<br>');
+
+      if (suggestions && suggestions.length) {
+        html += `<div class="ai-suggestions">`;
+        suggestions.forEach(s => {
+          html += `<div class="suggestion-item">✦ ${Utils.sanitize(s)}</div>`;
+        });
+        html += `</div>`;
+      }
+
+      const el = createMessageEl('ai', html);
+      area.appendChild(el);
+      scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+      const area = document.getElementById('messages-area');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'typing-indicator';
+      wrap.id = 'typing-indicator';
+
+      wrap.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="typing-bubble">
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label">Aura is thinking…</span>
+    </div>
+  `;
+
+      area.appendChild(wrap);
+      scrollToBottom();
+      return wrap;
+    }
+
+    function updateEmotionPanel(emotion) {
+      const { primary, scores, intensity } = emotion;
+
+      document.getElementById('primary-emotion-emoji').textContent = EMOTION_EMOJIS[primary] || '😌';
+      document.getElementById('primary-emotion-label').textContent = primary.charAt(0).toUpperCase() + primary.slice(1);
+
+      const intVal = intensity || 30;
+      document.getElementById('intensity-val').textContent = `${intVal}%`;
+      document.getElementById('intensity-fill').style.width = `${intVal}%`;
+
+      const confidence = Math.min(99, 55 + Math.round(intVal * 0.4));
+      document.getElementById('confidence-badge').textContent = `✓ ${confidence}% Confident`;
+
+      renderEmotionBars(scores);
+      updateEmotionSuggestions(EmotionEngine.getSuggestions(primary));
+    }
+
+    function renderEmotionBars(scores) {
+      const container = document.getElementById('emotion-bars');
+      const emotions = ['happy', 'sad', 'anxious', 'stressed', 'angry', 'calm', 'motivated', 'lonely'];
+
+      container.innerHTML = '';
+      emotions.forEach(em => {
+        const val = scores[em] || 0;
+        const row = document.createElement('div');
+        row.className = 'emotion-bar-row';
+        row.innerHTML = `
+      <div class="bar-label">
+        <span>${EMOTION_EMOJIS[em] || ''} ${em}</span>
+        <span>${val}%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill bar-${em}" style="width:0%"></div>
+      </div>
+    `;
+        container.appendChild(row);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const fill = row.querySelector('.bar-fill');
+            if (fill) fill.style.width = `${val}%`;
+          });
+        });
+      });
+    }
+
+    function updateEmotionSuggestions(suggestions) {
+      const list = document.getElementById('suggestions-list');
+      list.innerHTML = '';
+      (suggestions || []).forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'suggestion-card';
+        card.textContent = s;
+        list.appendChild(card);
+      });
+    }
+
+    function clearChat() {
+      const area = document.getElementById('messages-area');
+      area.innerHTML = '';
+      messageCount = 0;
+      renderWelcomeMessage();
+      updateEmotionPanel({ primary: 'calm', scores: { calm: 100 }, intensity: 30 });
+      startConversationSession();
+      showToast('💬 Chat cleared — fresh start!');
+    }
+
+    async function openHistoryModal() {
+      document.getElementById('history-modal').classList.add('open');
+      const list = document.getElementById('history-list');
+
+      list.innerHTML = `
+    <div class="skeleton" style="height:88px;border-radius:16px;"></div>
+    <div class="skeleton" style="height:88px;border-radius:16px;"></div>
+    <div class="skeleton" style="height:88px;border-radius:16px;opacity:.6"></div>
+  `;
+
+      if (!currentUser || !db) {
+        list.innerHTML = `<div class="history-empty">
+      <div class="history-empty-icon">🔒</div>
+      <div class="history-empty-title">Not signed in</div>
+      <div class="history-empty-sub">Please log in to see your conversation history.</div>
+    </div>`;
+        return;
+      }
+
+      try {
+        const snap = await db
+          .collection(APP_CONFIG.collections.conversations)
+          .where('userId', '==', currentUser.uid)
+          .get();
+
+        const docs = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d.msgCount > 0 || (d.messages && d.messages.length > 0)) {
+            docs.push({ id: doc.id, data: d });
+          }
+        });
+
+        docs.sort((a, b) => {
+          const ta = a.data.startedAt ? a.data.startedAt.toMillis() : 0;
+          const tb = b.data.startedAt ? b.data.startedAt.toMillis() : 0;
+          return tb - ta;
+        });
+
+        list.innerHTML = '';
+
+        if (docs.length === 0) {
+          list.innerHTML = `<div class="history-empty">
+        <div class="history-empty-icon">🌸</div>
+        <div class="history-empty-title">No chats yet</div>
+        <div class="history-empty-sub">Your conversations with Aura will appear here.<br>Start chatting to build your history!</div>
+      </div>`;
+          return;
+        }
+
+        docs.forEach(({ id, data }) => {
+          const date = data.startedAt && data.startedAt.toDate ? data.startedAt.toDate() : new Date();
+          const count = data.msgCount || (data.messages ? data.messages.length : 0);
+          const preview = data.title || data.lastMessage || 'Conversation started';
+          const emotion = data.emotion || 'calm';
+          const emotionEmoji = EMOTION_EMOJIS[emotion] || '😊';
+
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.innerHTML = `
+        <div class="history-item-top">
+          <div class="history-item-date">
+            📅 ${date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+            &nbsp;·&nbsp;
+            ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+          </div>
+          <div class="history-item-badges">
+            <span class="history-badge badge-msgs">💬 ${count} msgs</span>
+            <span class="history-badge badge-emotion">${emotionEmoji} ${emotion}</span>
+          </div>
+        </div>
+        <div class="history-item-preview">${Utils.sanitize(preview)}</div>
+        <div class="history-item-actions">
+          <button class="btn-load-chat" onclick="loadConversationFromHistory('${id}'); closeHistoryModal();">
+            ▶ Load Chat
+          </button>
+          <button class="btn-delete-chat" onclick="deleteConversationFromHistory('${id}', this)">
+            🗑 Delete
+          </button>
+        </div>
+      `;
+          list.appendChild(item);
+        });
+
+      } catch (e) {
+        list.innerHTML = `<div class="history-empty">
+      <div class="history-empty-icon">⚠️</div>
+      <div class="history-empty-title">Could not load history</div>
+      <div class="history-empty-sub">${e.message || 'Please check your connection and try again.'}</div>
+    </div>`;
+      }
+    }
+
+    async function loadConversationFromHistory(docId) {
+      if (!db || !currentUser) return;
+      try {
+        const doc = await db
+          .collection(APP_CONFIG.collections.conversations)
+          .doc(docId)
+          .get();
+
+        if (!doc.exists) { showToast('Conversation not found.'); return; }
+        const data = doc.data();
+        const msgs = data.messages || [];
+
+        if (msgs.length === 0) { showToast('This conversation has no messages.'); return; }
+
+        const area = document.getElementById('messages-area');
+        area.innerHTML = '';
+        messageCount = 0;
+
+        conversationId = docId;
+
+        msgs.forEach(msg => {
+          const el = createMessageEl(msg.role === 'user' ? 'user' : 'ai', msg.text || '');
+          area.appendChild(el);
+          if (msg.role === 'user') messageCount++;
+        });
+
+        const sep = document.createElement('div');
+        sep.style.cssText = 'text-align:center;font-size:0.75rem;color:var(--text-secondary);padding:8px 0;opacity:0.7;';
+        sep.innerHTML = '―― Restored conversation ――';
+        area.appendChild(sep);
+
+        area.scrollTop = area.scrollHeight;
+
+        if (data.emotion) {
+          updateEmotionPanel({ primary: data.emotion, scores: { [data.emotion]: 80 }, intensity: 50 });
+        }
+
+        showToast('💬 Conversation loaded!');
+      } catch (e) {
+        showToast('⚠️ Could not load conversation. Try again.');
+      }
+    }
+
+    async function deleteConversationFromHistory(docId, btn) {
+      if (!db || !currentUser) return;
+      const confirmed = confirm('Delete this conversation? This cannot be undone.');
+      if (!confirmed) return;
+
+      try {
+        await db.collection(APP_CONFIG.collections.conversations).doc(docId).delete();
+
+        const item = btn.closest('.history-item');
+        if (item) {
+          item.style.opacity = '0';
+          item.style.transform = 'translateX(-20px)';
+          item.style.transition = 'all 0.3s ease';
+          setTimeout(() => item.remove(), 300);
+        }
+
+        if (conversationId === docId) { conversationId = null; }
+        showToast('🗑 Conversation deleted.');
+      } catch (e) {
+        showToast('⚠️ Could not delete. Try again.');
+      }
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.remove('open');
+    }
+
+    document.getElementById('history-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeHistoryModal();
+    });
+
+    function populateEmojis() {
+      const grid = document.getElementById('emoji-grid');
+      EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.className = 'emoji-btn';
+        btn.textContent = em;
+        btn.onclick = () => insertEmoji(em);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleEmojiPicker() {
+      document.getElementById('emoji-picker').classList.toggle('open');
+    }
+
+    function insertEmoji(em) {
+      const input = document.getElementById('chat-input');
+      const pos = input.selectionStart;
+      const before = input.value.slice(0, pos);
+      const after = input.value.slice(pos);
+      input.value = before + em + after;
+      input.dispatchEvent(new Event('input'));
+      input.setSelectionRange(pos + em.length, pos + em.length);
+      input.focus();
+      document.getElementById('emoji-picker').classList.remove('open');
+    }
+
+    document.addEventListener('click', function (e) {
+      const picker = document.getElementById('emoji-picker');
+      const emojiBtn = document.getElementById('emoji-btn');
+      if (picker.classList.contains('open') && !picker.contains(e.target) && e.target !== emojiBtn) {
+        picker.classList.remove('open');
+      }
+    });
+
+    const chatInput = document.getElementById('chat-input');
+
+    chatInput.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+      updateCharCounter(this.value.length);
+      debouncedEmotionDetect(this.value);
+    });
+
+    chatInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    function updateCharCounter(len) {
+      const el = document.getElementById('char-counter');
+      el.textContent = `${len}/1000`;
+      el.className = 'char-counter' + (len > 900 ? ' danger' : len > 750 ? ' warning' : '');
+    }
+
+    const debouncedEmotionDetect = Utils.debounce(function (text) {
+      if (text.trim().length < 5) return;
+      const emotion = EmotionEngine.detect(text);
+      updateEmotionPanel(emotion);
+    }, 500);
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('open');
+      document.body.style.overflow = document.getElementById('sidebar').classList.contains('open') ? 'hidden' : '';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function toggleEmotionPanel() {
+      document.getElementById('emotion-panel').classList.toggle('open');
+      document.getElementById('emotion-panel-overlay').classList.toggle('open');
+    }
+
+    function closeEmotionPanel() {
+      document.getElementById('emotion-panel').classList.remove('open');
+      document.getElementById('emotion-panel-overlay').classList.remove('open');
+    }
+
+    function scrollToBottom() {
+      const area = document.getElementById('messages-area');
+      requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
+    }
+
+    function showToast(msg, duration = 3000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function addRipple(el) {
+      el.addEventListener('click', function (e) {
+        const rect = this.getBoundingClientRect();
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        const size = Math.max(rect.width, rect.height);
+        r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+        this.appendChild(r);
+        r.addEventListener('animationend', () => r.remove());
+      });
+    }
+
+    document.querySelectorAll('.ripple-container').forEach(addRipple);
+
+    function initParticles() {
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      const COLORS = ['#8B5CF6', '#38BDF8', '#F472B6', '#34D399'];
+
+      for (let i = 0; i < 55; i++) {
+        particles.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 2.5 + 0.5,
+          dx: (Math.random() - 0.5) * 0.35,
+          dy: (Math.random() - 0.5) * 0.35,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          alpha: Math.random() * 0.5 + 0.15
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+
+          p.x += p.dx;
+          p.y += p.dy;
+
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+  </script>
+
+</body>
+
+</html>

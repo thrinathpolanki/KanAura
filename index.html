@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanAura – Heal Your Mind, Nurture Your Soul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    
+    :root {
+      --primary: #8B5CF6;
+      --secondary: #38BDF8;
+      --accent: #F472B6;
+      --mint: #34D399;
+      --navy: #0F172A;
+      --bg-dark: #060B1A;
+      --bg-card: rgba(255,255,255,0.06);
+      --bg-card-hover: rgba(255,255,255,0.10);
+      --border: rgba(255,255,255,0.10);
+      --border-hover: rgba(139,92,246,0.5);
+      --text-primary: #F1F5F9;
+      --text-secondary: rgba(241,245,249,0.65);
+      --text-muted: rgba(241,245,249,0.40);
+      --nav-bg: rgba(6,11,26,0.75);
+      --shadow-glow: 0 0 30px rgba(139,92,246,0.30);
+      --shadow-glow-accent: 0 0 30px rgba(244,114,182,0.30);
+      --gradient-primary: linear-gradient(135deg, #8B5CF6, #38BDF8);
+      --gradient-accent: linear-gradient(135deg, #F472B6, #8B5CF6);
+      --gradient-hero: linear-gradient(135deg, #060B1A 0%, #0D1B3E 50%, #060B1A 100%);
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #F0F4FF;
+      --bg-card: rgba(139,92,246,0.06);
+      --bg-card-hover: rgba(139,92,246,0.12);
+      --border: rgba(139,92,246,0.15);
+      --border-hover: rgba(139,92,246,0.5);
+      --text-primary: #0F172A;
+      --text-secondary: rgba(15,23,42,0.70);
+      --text-muted: rgba(15,23,42,0.45);
+      --nav-bg: rgba(240,244,255,0.80);
+      --shadow-glow: 0 0 30px rgba(139,92,246,0.20);
+      --gradient-hero: linear-gradient(135deg, #F0F4FF 0%, #E0E9FF 50%, #F0F4FF 100%);
+    }
+
+    
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: 'Outfit', sans-serif; }
+
+    a { text-decoration: none; color: inherit; }
+
+    
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .page-wrapper { animation: pageFadeIn 0.6s ease both; }
+
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 99px; }
+
+    
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 99px;
+      padding: 4px 16px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      line-height: 1.7;
+    }
+    .gradient-text {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .accent-text {
+      background: var(--gradient-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      white-space: nowrap;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--rx,50%) var(--ry,50%), rgba(255,255,255,0.25) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 32px rgba(139,92,246,0.6); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 20px rgba(139,92,246,0.2);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.25);
+    }
+
+    
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.4s ease, box-shadow 0.3s ease;
+    }
+    .navbar.scrolled {
+      box-shadow: 0 4px 30px rgba(0,0,0,0.25);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 24px;
+    }
+
+    
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .nav-logo .logo-icon {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 8px rgba(139,92,246,0.6));
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-4px); }
+    }
+    .nav-logo span.brand { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+    .nav-links a {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .btn-nav-login {
+      padding: 9px 22px;
+      font-size: 0.88rem;
+    }
+    .btn-nav-signup {
+      padding: 9px 22px;
+      font-size: 0.88rem;
+    }
+
+    
+    .theme-toggle-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+      background: rgba(139,92,246,0.15);
+      transform: rotate(20deg);
+    }
+
+    
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      transition: border-color 0.2s ease;
+    }
+    .hamburger:hover { border-color: var(--primary); }
+    .hamburger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: var(--text-primary);
+      border-radius: 99px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 68px; left: 0; right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      z-index: 999;
+      flex-direction: column;
+      gap: 8px;
+      animation: mobileMenuIn 0.25s ease;
+    }
+    @keyframes mobileMenuIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .mobile-menu a:hover { background: var(--bg-card); color: var(--text-primary); }
+    .mobile-menu .mobile-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .mobile-menu .mobile-btns .btn { flex: 1; justify-content: center; }
+
+    
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--gradient-hero);
+      padding-top: 68px;
+    }
+
+    
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .hero-orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(139,92,246,0.25) 0%, transparent 70%);
+      top: -100px; left: -150px;
+      animation: orbDrift1 12s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(56,189,248,0.2) 0%, transparent 70%);
+      bottom: -80px; right: -100px;
+      animation: orbDrift2 15s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(244,114,182,0.15) 0%, transparent 70%);
+      top: 40%; left: 40%;
+      animation: orbDrift3 18s ease-in-out infinite;
+    }
+    @keyframes orbDrift1 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33%       { transform: translate(60px, 40px) scale(1.1); }
+      66%       { transform: translate(-30px, 70px) scale(0.95); }
+    }
+    @keyframes orbDrift2 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50%       { transform: translate(-50px, -40px) scale(1.08); }
+    }
+    @keyframes orbDrift3 {
+      0%, 100% { transform: translate(0,0); }
+      40%       { transform: translate(40px, -60px); }
+      70%       { transform: translate(-40px, 30px); }
+    }
+
+    
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 60px;
+      width: 100%;
+      padding: 80px 0;
+    }
+
+    .hero-content { flex: 1; max-width: 580px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 99px;
+      padding: 6px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+    }
+    .hero-badge .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 6px var(--mint);
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .hero-headline {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-secondary);
+      line-height: 1.75;
+      margin-bottom: 40px;
+      max-width: 460px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 52px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+    }
+    .hero-stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    
+    .hero-visual {
+      flex-shrink: 0;
+      position: relative;
+      width: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    
+    .breathing-orb-wrap {
+      position: absolute;
+      width: 300px; height: 300px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .breathing-orb {
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(139,92,246,0.6), rgba(56,189,248,0.3) 60%, transparent 100%);
+      box-shadow:
+        0 0 60px rgba(139,92,246,0.4),
+        0 0 120px rgba(139,92,246,0.2),
+        inset 0 0 60px rgba(255,255,255,0.05);
+      animation: breathe 4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(139,92,246,0.4), 0 0 120px rgba(139,92,246,0.2), inset 0 0 60px rgba(255,255,255,0.05); }
+      50%       { transform: scale(1.12); box-shadow: 0 0 80px rgba(139,92,246,0.6), 0 0 160px rgba(139,92,246,0.35), inset 0 0 80px rgba(255,255,255,0.08); }
+    }
+    .breathing-orb-rings {
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      border: 1px solid rgba(139,92,246,0.3);
+      animation: ringPulse 4s ease-in-out infinite;
+    }
+    .breathing-orb-rings:nth-child(2) {
+      inset: -42px;
+      border-color: rgba(56,189,248,0.2);
+      animation-delay: 0.5s;
+    }
+    .breathing-orb-rings:nth-child(3) {
+      inset: -66px;
+      border-color: rgba(244,114,182,0.12);
+      animation-delay: 1s;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50%       { transform: scale(1.08); opacity: 0.3; }
+    }
+    .orb-emoji {
+      position: absolute;
+      font-size: 2.8rem;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,0.4));
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    
+    .wellness-card {
+      position: relative;
+      z-index: 5;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      width: 240px;
+      margin-top: 280px;
+      margin-left: 80px;
+      box-shadow: var(--shadow-glow);
+      animation: cardFloat 5s ease-in-out infinite;
+    }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50%       { transform: translateY(-12px) rotate(0deg); }
+    }
+    .wellness-card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .wellness-score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .wellness-score-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .wellness-score-max {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    .wellness-bar-wrap {
+      height: 8px;
+      background: var(--bg-card);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .wellness-bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--gradient-primary);
+      border-radius: 99px;
+      transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .wellness-moods {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wellness-mood-chip {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(139,92,246,0.15);
+      border: 1px solid rgba(139,92,246,0.25);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    
+    .mini-float-card {
+      position: absolute;
+      top: 40px;
+      left: -30px;
+      z-index: 6;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-glow-accent);
+      animation: cardFloat2 6s ease-in-out infinite;
+      white-space: nowrap;
+    }
+    @keyframes cardFloat2 {
+      0%, 100% { transform: translateY(0) rotate(1deg); }
+      50%       { transform: translateY(-10px) rotate(-0.5deg); }
+    }
+    .mini-float-icon { font-size: 1.5rem; }
+    .mini-float-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; }
+    .mini-float-value { font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+
+    
+    .features {
+      padding: 120px 0;
+      position: relative;
+    }
+    .features-header { text-align: center; margin-bottom: 64px; }
+    .features-header .section-sub { margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(139,92,246,0.08) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-glow);
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .feature-icon-wrap {
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem;
+      margin-bottom: 22px;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .feature-card:hover .feature-icon-wrap {
+      transform: scale(1.1) rotate(-3deg);
+      box-shadow: 0 0 20px rgba(139,92,246,0.3);
+    }
+
+    .feature-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+    .feature-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .feature-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      transition: gap 0.2s ease;
+      pointer-events: none;
+    }
+    .feature-card:hover .feature-link { gap: 10px; }
+    .feature-icon-wrap,
+    .feature-title,
+    .feature-desc { pointer-events: none; }
+
+    
+    .how-it-works {
+      padding: 120px 0;
+      background: linear-gradient(180deg, transparent, rgba(139,92,246,0.04), transparent);
+    }
+    .how-header { text-align: center; margin-bottom: 80px; }
+    .how-header .section-sub { margin: 0 auto; }
+
+    .steps-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      border-top: 2px dashed rgba(139,92,246,0.35);
+      margin-top: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .step-connector::after {
+      content: '';
+      position: absolute;
+      top: -2px; left: -100%;
+      width: 40%;
+      height: 2px;
+      background: var(--gradient-primary);
+      animation: connectorFlow 3s linear infinite;
+    }
+    @keyframes connectorFlow {
+      from { left: -40%; }
+      to   { left: 120%; }
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 240px;
+      flex-shrink: 0;
+    }
+
+    .step-badge {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 24px;
+      box-shadow: 0 0 30px rgba(139,92,246,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .step-item:hover .step-badge {
+      transform: scale(1.1);
+      box-shadow: 0 0 50px rgba(139,92,246,0.7);
+    }
+
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .step-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    
+    .feature-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,11,26,0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .feature-modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .feature-modal {
+      background: var(--nav-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid var(--border-hover);
+      border-radius: 28px;
+      padding: 44px 40px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      position: relative;
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 60px rgba(139,92,246,0.3), 0 40px 80px rgba(0,0,0,0.4);
+    }
+    .feature-modal-overlay.open .feature-modal {
+      transform: translateY(0) scale(1);
+    }
+    .feature-modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .feature-modal-close:hover {
+      background: rgba(248,113,113,0.15);
+      border-color: rgba(248,113,113,0.4);
+      color: #F87171;
+      transform: rotate(90deg);
+    }
+    .feature-modal-icon {
+      width: 72px; height: 72px;
+      border-radius: 22px;
+      background: rgba(139,92,246,0.14);
+      border: 1px solid rgba(139,92,246,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 24px;
+      box-shadow: 0 0 24px rgba(139,92,246,0.2);
+    }
+    .feature-modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .feature-modal-tagline {
+      font-size: 0.95rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .feature-modal-desc {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+    .feature-modal-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .feature-modal-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .feature-modal-bullets li .bullet-icon {
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: rgba(139,92,246,0.14);
+      border: 1px solid rgba(139,92,246,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .feature-modal-footer {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-modal-primary {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      background: var(--gradient-primary);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+      transition: all 0.25s ease;
+    }
+    .btn-modal-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(139,92,246,0.55); }
+    .btn-modal-outline {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .btn-modal-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    
+    @media (max-width: 768px) {
+      .feature-modal-overlay {
+        align-items: flex-end;        
+        padding: 0;
+      }
+      .feature-modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: 82vh;
+        border-radius: 24px 24px 0 0;  
+        padding: 28px 20px 32px;
+        transform: translateY(40px) scale(1);  
+        box-shadow: 0 -8px 50px rgba(139,92,246,0.25), 0 -2px 20px rgba(0,0,0,0.3);
+      }
+      .feature-modal-overlay.open .feature-modal {
+        transform: translateY(0) scale(1);
+      }
+      
+      .feature-modal::before {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 99px;
+        background: var(--border);
+        margin: 0 auto 20px;
+      }
+      .feature-modal-icon {
+        width: 52px; height: 52px;
+        font-size: 1.6rem;
+        border-radius: 16px;
+        margin-bottom: 14px;
+      }
+      .feature-modal-title  { font-size: 1.25rem; margin-bottom: 6px; }
+      .feature-modal-tagline{ font-size: 0.82rem; margin-bottom: 14px; }
+      .feature-modal-desc   { font-size: 0.84rem; line-height: 1.65; margin-bottom: 18px; }
+      .feature-modal-bullets{ gap: 10px; margin-bottom: 20px; }
+      .feature-modal-bullets li { font-size: 0.82rem; gap: 10px; }
+      .feature-modal-bullets li .bullet-icon {
+        width: 26px; height: 26px;
+        font-size: 0.78rem;
+        border-radius: 7px;
+      }
+      .feature-modal-footer  { gap: 10px; }
+      .btn-modal-primary,
+      .btn-modal-outline {
+        padding: 11px 18px;
+        font-size: 0.85rem;
+        min-width: unset;
+        flex: 1;
+      }
+      .feature-modal-close {
+        width: 30px; height: 30px;
+        font-size: 0.95rem;
+      }
+    }
+
+    
+    @media (max-width: 480px) {
+      .feature-modal {
+        max-height: 88vh;
+        padding: 22px 16px 28px;
+        border-radius: 20px 20px 0 0;
+      }
+      .feature-modal-icon   { width: 44px; height: 44px; font-size: 1.35rem; margin-bottom: 10px; }
+      .feature-modal-title  { font-size: 1.1rem; }
+      .feature-modal-tagline{ font-size: 0.78rem; margin-bottom: 10px; }
+      .feature-modal-desc   { font-size: 0.8rem; line-height: 1.6; margin-bottom: 14px; }
+      .feature-modal-bullets{ gap: 8px; margin-bottom: 16px; }
+      .feature-modal-bullets li { font-size: 0.78rem; }
+      .feature-modal-footer { flex-direction: column; gap: 8px; }
+      .btn-modal-primary,
+      .btn-modal-outline    { width: 100%; flex: unset; padding: 11px 16px; font-size: 0.83rem; }
+    }
+
+    
+    .stats {
+      padding: 100px 0;
+      background: linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(56,189,248,0.05) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 40px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .stat-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+    .stat-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+    .stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    
+    .cta-section {
+      padding: 120px 0;
+    }
+    .cta-banner {
+      background: var(--gradient-primary);
+      border-radius: 32px;
+      padding: 80px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .cta-orb-1 {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12), transparent);
+      top: -80px; right: -80px;
+      pointer-events: none;
+    }
+    .cta-orb-2 {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent);
+      bottom: -50px; left: -50px;
+      pointer-events: none;
+    }
+    .cta-banner-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .cta-banner-sub {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 40px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.65;
+    }
+    .btn-cta-white {
+      background: #fff;
+      color: var(--primary);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 16px 40px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-cta-white:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .cta-trust {
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      position: relative;
+    }
+
+    
+    .footer {
+      padding: 60px 0 40px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .footer-brand { max-width: 280px; }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .footer-logo .logo-icon { font-size: 1.5rem; }
+    .footer-tagline {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .footer-links-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .footer-links-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-links-list a {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+    .footer-links-list a:hover { color: var(--primary); }
+
+    .footer-socials {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .social-btn {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      text-decoration: none;
+    }
+    .social-btn:hover {
+      background: rgba(139,92,246,0.15);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .footer-copy span {
+      color: var(--primary);
+    }
+    .footer-bottom-links {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-bottom-links a {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+    .footer-bottom-links a:hover { color: var(--primary); }
+
+    
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    
+    html, body { overflow-x: hidden; max-width: 100%; }
+    .page-wrapper { overflow-x: hidden; width: 100%; }
+
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-visual { width: 300px; }
+      .wellness-card { width: 210px; margin-left: 40px; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions .btn-nav-login, .nav-actions .btn-nav-signup { display: none; }
+      .hamburger { display: flex; }
+      .hero-inner { flex-direction: column; text-align: center; padding: 50px 0 60px; gap: 36px; }
+      .hero-content { max-width: 100%; }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero-ctas { justify-content: center; flex-wrap: wrap; }
+      .hero-stats { justify-content: center; flex-wrap: wrap; gap: 16px; }
+      .hero-visual { width: 100%; max-width: 340px; margin: 0 auto; }
+      .wellness-card { margin-top: 16px; margin-left: auto; margin-right: auto; width: 220px; }
+      .mini-float-card { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps-row { flex-direction: column; align-items: center; gap: 32px; }
+      .step-connector { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .cta-banner { padding: 52px 24px; }
+      .footer-inner { flex-direction: column; gap: 32px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .about-inner { flex-direction: column; gap: 40px; }
+      .about-visual { width: 100%; }
+      .container { padding: 0 16px; }
+      .features { padding: 80px 0; }
+      .how-it-works { padding: 80px 0; }
+      .cta-section { padding: 80px 0; }
+      .stats { padding: 70px 0; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .hero-stats { gap: 14px; }
+      .hero-headline { font-size: 2rem; }
+      .btn { padding: 12px 22px; font-size: 0.88rem; }
+      .section-title { font-size: 1.6rem; }
+      .feature-card { padding: 28px 20px; }
+      .wellness-card { width: 190px; }
+    }
+
+    
+    .about {
+      padding: 120px 0;
+      position: relative;
+    }
+    .about-inner {
+      display: flex;
+      align-items: center;
+      gap: 80px;
+    }
+    .about-visual {
+      flex-shrink: 0;
+      width: 420px;
+      position: relative;
+    }
+    .about-visual-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+    }
+    .about-visual-inner {
+      padding: 40px;
+      text-align: center;
+    }
+    .about-main-emoji {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 20px;
+      animation: logoFloat 4s ease-in-out infinite;
+    }
+    .about-vis-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .about-vis-sub { font-size: 0.85rem; color: var(--text-secondary); }
+    .about-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .about-pill {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+    .about-pill.highlight {
+      background: rgba(139,92,246,0.15);
+      border-color: rgba(139,92,246,0.3);
+      color: var(--primary);
+    }
+
+    .about-content { flex: 1; }
+    .about-feature-list { list-style: none; margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+    .about-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .about-feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .about-feature-text h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .about-feature-text p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    @media (max-width: 900px) {
+      .about-inner { flex-direction: column; gap: 48px; }
+      .about-visual { width: 100%; max-width: 420px; }
+    }
+
+    
+    .glow-line {
+      width: 80px;
+      height: 3px;
+      background: var(--gradient-primary);
+      border-radius: 99px;
+      margin: 20px auto 0;
+    }
+    .glow-line.left { margin-left: 0; }
+    /* Mobile Responsiveness Overrides */
+    @media (max-width: 768px) {
+      body, html {
+        overflow-x: hidden !important;
+        width: 100% !important;
+      }
+      * {
+        max-width: 100vw;
+      }
+      .auth-box, .hero-visual, .wellness-card, .mini-float-card, .step-item, .features-grid, .hero-inner, .presets-grid, .two-col, .session-save-overlay .save-modal, .chart-container, .chart-wrapper, .calendar-grid, .preset-card, .feature-card {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .breathing-arena, .breath-circle, .glow-ring-1, .glow-ring-2, .glow-ring-3 {
+        max-width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+      }
+      .hero-inner, .steps-row, .features-grid, .two-col, .presets-grid, .stats-grid {
+        flex-direction: column !important;
+      }
+      img, svg, canvas, video {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+      .container {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+      .wellness-card { margin-left: 0 !important; margin-top: 20px !important; width: 100% !important; }
+      .mini-float-card { display: none !important; }
+      .hero-orb { max-width: 100vw !important; }
+      .chart-container, .chart-wrapper, .calendar-grid { overflow-x: auto !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Main Navigation">
+    <div class="container">
+      <div class="nav-inner">
+        
+        <a href="#" class="nav-logo" aria-label="KanAura Home">
+          <span class="logo-icon" aria-hidden="true">🌿</span>
+          <span class="brand">KanAura</span>
+        </a>
+
+        
+        <ul class="nav-links" role="list">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+        </ul>
+
+        
+        <div class="nav-actions">
+          
+          <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+
+          
+          <a href="login.html" class="btn btn-outline btn-nav-login">Log In</a>
+
+          
+          <a href="signup.html" class="btn btn-primary btn-nav-signup">Sign Up ✨</a>
+
+          
+          <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  
+  <div class="mobile-menu" id="mobile-menu" role="menu">
+    <a href="#features" role="menuitem">✨ Features</a>
+    <a href="#about" role="menuitem">💫 About</a>
+    <a href="#how-it-works" role="menuitem">🔄 How It Works</a>
+    <div class="mobile-btns">
+      <a href="login.html" class="btn btn-outline">Log In</a>
+      <a href="signup.html" class="btn btn-primary">Sign Up</a>
+    </div>
+  </div>
+
+  
+  <section class="hero" id="hero" aria-label="Hero section">
+    
+    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
+
+    
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <div class="container">
+      <div class="hero-inner">
+        
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            AI-Powered Wellness Platform
+          </div>
+
+          <h1 class="hero-headline">
+            Heal Your Mind,<br>
+            <span class="gradient-text">Nurture Your Soul</span>
+          </h1>
+
+          <p class="hero-sub">
+            AI-powered emotional wellness for a calmer, happier you.
+            Track your moods, chat with your AI companion, and build
+            lasting mental resilience — all in one beautiful space. 🌸
+          </p>
+
+          <div class="hero-ctas">
+            <a href="signup.html" class="btn btn-primary" id="hero-cta-main">
+              🚀 Start Your Journey
+            </a>
+            <a href="#features" class="btn btn-ghost">
+              Explore Features ↓
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-num">10K+</div>
+              <div class="hero-stat-label">Happy Users</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num">95%</div>
+              <div class="hero-stat-label">Satisfaction</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num">4.9★</div>
+              <div class="hero-stat-label">Average Rating</div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="hero-visual" aria-hidden="true">
+          
+          <div class="mini-float-card">
+            <span class="mini-float-icon">🧠</span>
+            <div class="mini-float-text">
+              <div class="mini-float-label">AI INSIGHT</div>
+              <div class="mini-float-value">Calm & Focused</div>
+            </div>
+          </div>
+
+          
+          <div class="breathing-orb-wrap">
+            <div class="breathing-orb-rings"></div>
+            <div class="breathing-orb-rings"></div>
+            <div class="breathing-orb-rings"></div>
+            <div class="breathing-orb"></div>
+            <div class="orb-emoji">🌿</div>
+          </div>
+
+          
+          <div class="wellness-card" id="wellness-card">
+            <div class="wellness-card-title">🌟 Wellness Score</div>
+            <div class="wellness-score-row">
+              <span class="wellness-score-num">87</span>
+              <span class="wellness-score-max">/ 100</span>
+            </div>
+            <div class="wellness-bar-wrap">
+              <div class="wellness-bar-fill" id="wellness-bar"></div>
+            </div>
+            <div class="wellness-moods">
+              <span class="wellness-mood-chip">😌 Calm</span>
+              <span class="wellness-mood-chip">💪 Resilient</span>
+              <span class="wellness-mood-chip">🎯 Focused</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="features-header">
+        <div class="section-label">🛠 Features</div>
+        <h2 class="section-title" id="features-title">Everything You Need to <span class="gradient-text">Thrive</span></h2>
+        <p class="section-sub">Six powerful tools working in harmony to support your emotional well-being journey every single day.</p>
+        <div class="glow-line"></div>
+      </div>
+
+      <div class="features-grid">
+        
+        <div class="feature-card reveal" data-feature="ai" role="button" tabindex="0" aria-label="Learn more about AI Emotional Companion">
+          <div class="feature-icon-wrap">🤖</div>
+          <h3 class="feature-title">AI Emotional Companion</h3>
+          <p class="feature-desc">Chat with your empathetic AI companion anytime. It listens, understands, and responds with personalized emotional support — no judgment, ever.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+
+        
+        <div class="feature-card reveal reveal-delay-1" data-feature="mood" role="button" tabindex="0" aria-label="Learn more about Mood Tracker">
+          <div class="feature-icon-wrap">😊</div>
+          <h3 class="feature-title">Mood Tracker</h3>
+          <p class="feature-desc">Log your emotions daily with our beautiful, intuitive mood tracker. Discover patterns and trends that help you understand yourself better.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+
+        
+        <div class="feature-card reveal reveal-delay-2" data-feature="meditation" role="button" tabindex="0" aria-label="Learn more about Guided Meditation">
+          <div class="feature-icon-wrap">🧘</div>
+          <h3 class="feature-title">Guided Meditation</h3>
+          <p class="feature-desc">Access a curated library of meditation sessions — from 2-minute breathing exercises to deep 20-minute mindfulness journeys.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+
+        
+        <div class="feature-card reveal reveal-delay-1" data-feature="analytics" role="button" tabindex="0" aria-label="Learn more about Emotional Analytics">
+          <div class="feature-icon-wrap">📊</div>
+          <h3 class="feature-title">Emotional Analytics</h3>
+          <p class="feature-desc">Beautiful charts and insights powered by your data. See your emotional trends over time and celebrate your growth milestones.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+
+        
+        <div class="feature-card reveal reveal-delay-2" data-feature="journal" role="button" tabindex="0" aria-label="Learn more about Journal and Reflect">
+          <div class="feature-icon-wrap">📖</div>
+          <h3 class="feature-title">Journal &amp; Reflect</h3>
+          <p class="feature-desc">A private, AI-guided journaling space where your words are safe. Get thoughtful prompts that help you process and grow from your experiences.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+
+        
+        <div class="feature-card reveal reveal-delay-3" data-feature="affirmations" role="button" tabindex="0" aria-label="Learn more about Daily Affirmations">
+          <div class="feature-icon-wrap">🌟</div>
+          <h3 class="feature-title">Daily Affirmations</h3>
+          <p class="feature-desc">Start each day with personalized affirmations crafted by AI based on your current emotional state. Build a positive inner narrative.</p>
+          <span class="feature-link">Learn more →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="about-inner">
+        
+        <div class="about-visual reveal">
+          <div class="about-visual-card">
+            <div class="about-visual-inner">
+              <span class="about-main-emoji" aria-hidden="true">🧠</span>
+              <div class="about-vis-title">Emotionally Intelligent AI</div>
+              <div class="about-vis-sub">Trained on thousands of wellness conversations</div>
+              <div class="about-pill-row">
+                <span class="about-pill highlight">💜 Empathetic</span>
+                <span class="about-pill highlight">🔒 Private</span>
+                <span class="about-pill highlight">⚡ Real-time</span>
+                <span class="about-pill">24/7 Available</span>
+                <span class="about-pill">No Judgment</span>
+                <span class="about-pill">Personalized</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="about-content">
+          <div class="section-label">💫 About KanAura</div>
+          <h2 class="section-title" id="about-title">Your Mental Health,<br><span class="accent-text">Our Priority</span></h2>
+          <p class="section-sub">
+            KanAura was built with one belief: everyone deserves a safe, intelligent space to heal and grow emotionally. We combine cutting-edge AI with proven wellness science.
+          </p>
+          <div class="glow-line left"></div>
+
+          <ul class="about-feature-list">
+            <li class="about-feature-item reveal">
+              <div class="about-feature-icon">🔒</div>
+              <div class="about-feature-text">
+                <h4>100% Private &amp; Secure</h4>
+                <p>Your data is encrypted end-to-end. We never sell or share your personal information. Your healing journey is yours alone.</p>
+              </div>
+            </li>
+            <li class="about-feature-item reveal reveal-delay-1">
+              <div class="about-feature-icon">🤝</div>
+              <div class="about-feature-text">
+                <h4>Built with Compassion</h4>
+                <p>Designed by wellness experts and mental health professionals who understand what real support looks like.</p>
+              </div>
+            </li>
+            <li class="about-feature-item reveal reveal-delay-2">
+              <div class="about-feature-icon">📈</div>
+              <div class="about-feature-text">
+                <h4>Proven Results</h4>
+                <p>95% of our users report improved emotional awareness and reduced stress after just 2 weeks of consistent use.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="how-it-works" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="how-header">
+        <div class="section-label">🔄 How It Works</div>
+        <h2 class="section-title" id="how-title">Three Steps to <span class="gradient-text">Inner Peace</span></h2>
+        <p class="section-sub">Start your wellness journey in minutes. No complicated setup — just open, share, and heal.</p>
+        <div class="glow-line"></div>
+      </div>
+
+      <div class="steps-row">
+        
+        <div class="step-item reveal">
+          <div class="step-badge">1</div>
+          <div class="step-icon">💬</div>
+          <h3 class="step-title">Share How You Feel</h3>
+          <p class="step-desc">Open the app and tell your AI companion how you're feeling today. Text, tap a mood, or just start journaling — whatever feels natural.</p>
+        </div>
+
+        <div class="step-connector" aria-hidden="true"></div>
+
+        
+        <div class="step-item reveal reveal-delay-2">
+          <div class="step-badge">2</div>
+          <div class="step-icon">🧠</div>
+          <h3 class="step-title">AI Analyzes Your Emotions</h3>
+          <p class="step-desc">Our emotionally intelligent AI processes your input, identifies patterns, and gains a deep understanding of your unique emotional landscape.</p>
+        </div>
+
+        <div class="step-connector" aria-hidden="true"></div>
+
+        
+        <div class="step-item reveal reveal-delay-4">
+          <div class="step-badge">3</div>
+          <div class="step-icon">🌟</div>
+          <h3 class="step-title">Get Personalized Guidance</h3>
+          <p class="step-desc">Receive tailored meditations, affirmations, journal prompts, and insights — all crafted specifically for your emotional needs right now.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+
+  
+  <section class="stats" id="stats" aria-labelledby="stats-title">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item reveal">
+          <span class="stat-icon" aria-hidden="true">👥</span>
+          <div class="stat-num" data-target="10000" data-suffix="K+" data-divide="1000">0K+</div>
+          <div class="stat-label">Happy Users Worldwide</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-1">
+          <span class="stat-icon" aria-hidden="true">💜</span>
+          <div class="stat-num" data-target="95" data-suffix="%">0%</div>
+          <div class="stat-label">Satisfaction Rate</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+          <span class="stat-icon" aria-hidden="true">🧘</span>
+          <div class="stat-num" data-target="50000" data-suffix="K+" data-divide="1000">0K+</div>
+          <div class="stat-label">Wellness Sessions</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+          <span class="stat-icon" aria-hidden="true">⭐</span>
+          <div class="stat-num" data-target="49" data-suffix="★" data-decimal="true">0★</div>
+          <div class="stat-label">Average App Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="cta-section" id="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-banner reveal">
+        <div class="cta-orb-1" aria-hidden="true"></div>
+        <div class="cta-orb-2" aria-hidden="true"></div>
+        <h2 class="cta-banner-title" id="cta-title">🌿 Start Your Healing Journey Today</h2>
+        <p class="cta-banner-sub">Join over 10,000 people who've already discovered a calmer, more emotionally balanced life with KanAura.</p>
+        <a href="signup.html" class="btn-cta-white" id="cta-btn">
+          ✨ Sign Up — It's Free
+        </a>
+        <p class="cta-trust">No credit card required · Cancel anytime · 100% private</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <footer class="footer" aria-label="Site footer">
+    <div class="container">
+      <div class="footer-inner">
+        
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <span class="logo-icon" aria-hidden="true">🌿</span>
+            <span class="brand gradient-text">KanAura</span>
+          </div>
+          <p class="footer-tagline">AI-powered emotional wellness for a calmer, happier you. Heal your mind, nurture your soul. 💜</p>
+          <div class="footer-socials" aria-label="Social media links">
+            <a href="#" class="social-btn" aria-label="Twitter">🐦</a>
+            <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+            <a href="#" class="social-btn" aria-label="Facebook">💬</a>
+            <a href="#" class="social-btn" aria-label="LinkedIn">💼</a>
+          </div>
+        </div>
+
+        
+        <div class="footer-links-group">
+          <div class="footer-links-title">Product</div>
+          <ul class="footer-links-list">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="aibot.html">AI Companion</a></li>
+            <li><a href="meditation.html">Meditation</a></li>
+          </ul>
+        </div>
+
+        
+        <div class="footer-links-group">
+          <div class="footer-links-title">Company</div>
+          <ul class="footer-links-list">
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Press Kit</a></li>
+          </ul>
+        </div>
+
+        
+        <div class="footer-links-group">
+          <div class="footer-links-title">Legal</div>
+          <ul class="footer-links-list">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Accessibility</a></li>
+          </ul>
+        </div>
+      </div>
+
+      
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          © 2026 <span>KanAura</span>. Made with 💜 for your mental wellness.
+        </div>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+
+<div class="feature-modal-overlay" id="feature-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="feature-modal" id="feature-modal">
+    <button class="feature-modal-close" id="modal-close" aria-label="Close">✕</button>
+    <div class="feature-modal-icon" id="modal-icon"></div>
+    <div class="feature-modal-title" id="modal-title"></div>
+    <div class="feature-modal-tagline" id="modal-tagline"></div>
+    <p class="feature-modal-desc" id="modal-desc"></p>
+    <ul class="feature-modal-bullets" id="modal-bullets"></ul>
+    <div class="feature-modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script>
+  
+  const ThemeToggle = (() => {
+    const btn = document.getElementById('theme-toggle');
+    let current = localStorage.getItem('kanaura-theme') || 'dark';
+
+    function apply(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      btn.textContent = theme === 'dark' ? '🌙' : '☀️';
+      current = theme;
+      localStorage.setItem('kanaura-theme', theme);
+    }
+
+    apply(current);
+
+    btn.addEventListener('click', () => {
+      apply(current === 'dark' ? 'light' : 'dark');
+    });
+  })();
+
+  
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen);
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', false);
+    });
+  });
+
+  
+  (function initParticles() {
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    let particles = [];
+    let animFrame;
+
+    function resize() {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    class Particle {
+      constructor() { this.reset(); }
+
+      reset() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H;
+        this.size = Math.random() * 2.5 + 0.5;        
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.speedX = (Math.random() - 0.5) * 0.4;   
+        this.speedY = (Math.random() - 0.5) * 0.4;
+        this.opacity = Math.random() * 0.5 + 0.15;
+        this.twinkleSpeed = Math.random() * 0.02 + 0.005;
+        this.twinkleOffset = Math.random() * Math.PI * 2;
+        this.life = 0;
+
+        const colors = [
+          'rgba(139,92,246,',   
+          'rgba(56,189,248,',   
+          'rgba(244,114,182,',  
+          'rgba(52,211,153,',   
+          'rgba(255,255,255,',  
+        ];
+        this.colorBase = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      update() {
+        this.life += this.twinkleSpeed;
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        this.x += Math.sin(this.life * 0.5 + this.twinkleOffset) * 0.15;
+        this.y += Math.cos(this.life * 0.3 + this.twinkleOffset) * 0.1;
+
+        if (this.x < -10 || this.x > W + 10 || this.y < -10 || this.y > H + 10) {
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+        }
+      }
+
+      draw() {
+        const alpha = this.opacity * (0.6 + 0.4 * Math.sin(this.life + this.twinkleOffset));
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.colorBase + alpha + ')';
+        ctx.fill();
+      }
+    }
+
+    function createParticles(count) {
+      particles = [];
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+    createParticles(65);
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      animFrame = requestAnimationFrame(animate);
+    }
+    animate();
+
+    const heroEl = document.getElementById('hero');
+    if (heroEl && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+          if (!animFrame) animFrame = requestAnimationFrame(animate);
+        } else {
+          cancelAnimationFrame(animFrame);
+          animFrame = null;
+        }
+      }, { threshold: 0 });
+      obs.observe(heroEl);
+    }
+  })();
+
+  
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const bar = document.getElementById('wellness-bar');
+      if (bar) bar.style.width = '87%';
+    }, 800);
+  });
+
+  
+  (function initReveal() {
+    const elements = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach(el => el.classList.add('visible'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    elements.forEach(el => observer.observe(el));
+  })();
+
+  
+  (function initCounters() {
+    const counters = document.querySelectorAll('[data-target]');
+    if (!counters.length) return;
+
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target, 10);
+      const suffix = el.dataset.suffix || '';
+      const divide = parseInt(el.dataset.divide, 10) || 1;
+      const isDecimal = el.dataset.decimal === 'true';
+      const duration = 2000;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = easeOut(progress);
+        const current = Math.floor(easedProgress * target);
+
+        if (isDecimal) {
+
+          const display = (current / 10).toFixed(1);
+          el.textContent = display + suffix;
+        } else {
+          const display = Math.floor(current / divide);
+          el.textContent = display + suffix;
+        }
+
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(el => observer.observe(el));
+    } else {
+      counters.forEach(animateCounter);
+    }
+  })();
+
+  
+  const FEATURE_DATA = {
+    ai: {
+      icon: '🤖',
+      title: 'AI Emotional Companion',
+      tagline: 'Your empathetic, always-available mental wellness partner',
+      desc: 'Meet Aura — KanAura\'s emotionally intelligent AI companion. Powered by Google Gemini, Aura is designed to listen deeply, respond with genuine empathy, and guide you through whatever you\'re feeling. Whether it\'s 2am anxiety or midday stress, Aura is always there — calm, non-judgmental, and entirely focused on your wellbeing.',
+      bullets: [
+        { icon: '💬', text: 'Real-time emotion detection: Aura analyzes your words as you type, identifying emotions like anxiety, sadness, anger, or joy with confidence scoring.' },
+        { icon: '🧠', text: 'Context-aware responses: Aura remembers the thread of your conversation to provide deeply personalized guidance — not generic advice.' },
+        { icon: '🌬️', text: 'Coping technique delivery: Receive breathing exercises, grounding techniques (5-4-3-2-1), and mindfulness prompts tailored to your exact emotional state.' },
+        { icon: '📚', text: 'Conversation history: Every session is saved privately so you can revisit breakthroughs, track growth, and continue where you left off.' },
+        { icon: '🔒', text: 'Completely private: Your conversations are stored securely in your personal Firebase account — no human ever reads them.' }
+      ],
+      primaryLabel: '🤖 Start Chatting with Aura',
+      primaryHref: 'signup.html'
+    },
+    mood: {
+      icon: '😊',
+      title: 'Mood Tracker',
+      tagline: 'Understand your emotional patterns one check-in at a time',
+      desc: 'Emotional self-awareness starts with noticing. KanAura\'s Mood Tracker makes logging your feelings effortless and insightful. Choose from 10 expressive mood states, add context tags, rate emotional intensity, and write a private journal entry — all in under a minute. Over time, your entries paint a detailed picture of your emotional health.',
+      bullets: [
+        { icon: '😄', text: '10 mood states: From 😄 Amazing to 😰 Anxious, pick the emoji that best matches your current feeling with a single tap.' },
+        { icon: '🏷️', text: 'Emotion tagging: Add secondary feelings like Grateful, Overwhelmed, or Peaceful to capture the full nuance of your emotional state.' },
+        { icon: '📝', text: 'AI-powered journal: Write freely and watch KanAura detect emotional keywords in real time, giving you instant insight into your underlying feelings.' },
+        { icon: '📅', text: 'Visual mood calendar: A beautiful month-view calendar with color-coded dots (red→yellow→green) showing your mood history at a glance.' },
+        { icon: '☁️', text: 'Dual storage: Every entry is saved to Firebase Firestore AND backed up to localStorage — so you never lose data, even offline.' }
+      ],
+      primaryLabel: '😊 Track My Mood',
+      primaryHref: 'signup.html'
+    },
+    meditation: {
+      icon: '🧘',
+      title: 'Guided Meditation',
+      tagline: 'Find stillness with scientifically-backed breathing and mindfulness tools',
+      desc: 'KanAura\'s meditation space is your sanctuary of calm. The centerpiece is a stunning, interactive breathing circle that guides you through proven techniques using smooth animations and real-time visual cues. Combined with a precision meditation timer and ambient soundscapes generated entirely in the browser (no downloads!), this is a complete mindfulness studio in your pocket.',
+      bullets: [
+        { icon: '🔵', text: '4 breathing techniques: 4-7-8 (anxiety relief), Box Breathing (stress reset), 2-1-4-1 (calm), and Deep Belly Breath — each with full cycle animation and countdown.' },
+        { icon: '⏱️', text: 'Meditation timer: SVG circular timer with duration presets (2, 5, 10, 15, 20 min) and a gentle bell sound at the end, generated via Web Audio API.' },
+        { icon: '🌊', text: 'Ambient soundscapes: Ocean waves, rainfall, and campfire sounds synthesized live using Web Audio API oscillators — no external audio files required.' },
+        { icon: '🌑', text: 'Ambient mode: Tap once to dim all UI and focus entirely on the breathing circle — perfect for deep practice without distractions.' },
+        { icon: '📊', text: 'Session logging: Every meditation session (duration, technique, mood before/after) is saved to Firestore to build your mindfulness history.' }
+      ],
+      primaryLabel: '🧘 Start Meditating',
+      primaryHref: 'signup.html'
+    },
+    analytics: {
+      icon: '📊',
+      title: 'Emotional Analytics',
+      tagline: 'Turn your emotional data into actionable insight and measurable growth',
+      desc: 'Data tells the story your emotions can\'t always put into words. KanAura\'s analytics dashboard transforms your mood logs, meditation sessions, and AI conversations into beautiful, interactive visualizations. Understand what triggers your stress, discover which days you thrive, and track your emotional growth week over week.',
+      bullets: [
+        { icon: '📈', text: 'Mood trend line chart: A smooth bezier curve showing your mood score over 7, 30, or 90 days with gradient fill — instantly see if you\'re improving.' },
+        { icon: '🎯', text: 'Wellness radar chart: 6-axis radar showing Calmness, Happiness, Energy, Resilience, Mindfulness, and Social Connection — your complete emotional fingerprint.' },
+        { icon: '🗓️', text: 'Mood heatmap: A GitHub-style 90-day contribution grid where each cell is color-coded by your mood score — spot patterns at a glance.' },
+        { icon: '🧠', text: 'AI-generated insights: KanAura automatically surfaces meaningful patterns like "Your mood peaks on weekends" or "Meditation days score 2.1 points higher".' },
+        { icon: '⬇️', text: 'Data export: Download all your emotional data as a JSON file — your data always belongs to you.' }
+      ],
+      primaryLabel: '📊 View My Analytics',
+      primaryHref: 'signup.html'
+    },
+    journal: {
+      icon: '📖',
+      title: 'Journal & Reflect',
+      tagline: 'A private, AI-guided space to process, heal, and grow',
+      desc: 'Journaling is one of the most powerful tools for emotional healing — and KanAura makes it deeply intelligent. As you write, the AI reads between the lines, detecting emotional undercurrents, surfacing hidden feelings, and suggesting prompts that gently guide you deeper. Your journal is yours alone: private, encrypted, and always safe.',
+      bullets: [
+        { icon: '✍️', text: 'Free-form writing: A distraction-free journaling space that encourages authentic, uncensored self-expression without word limits or prompts.' },
+        { icon: '🔍', text: 'Real-time emotion analysis: As you type, EmotionEngine scans for keywords and surfaces detected emotions as color-coded tags beneath your text.' },
+        { icon: '💡', text: 'Contextual triggers: Tag what triggered your feelings — Work, Relationships, Health, Finance, Family, Sleep, or Weather — to find root causes over time.' },
+        { icon: '🔗', text: 'Linked to mood entries: Every journal entry is attached to your mood log for that moment, creating a rich, searchable emotional record.' },
+        { icon: '🛡️', text: 'Fully private: Entries are stored in your personal Firebase Firestore collection — isolated, secure, and never shared with anyone.' }
+      ],
+      primaryLabel: '📖 Start Journaling',
+      primaryHref: 'signup.html'
+    },
+    affirmations: {
+      icon: '🌟',
+      title: 'Daily Affirmations',
+      tagline: 'Build a positive inner voice, one affirmation at a time',
+      desc: 'What you tell yourself shapes how you feel. KanAura\'s Daily Affirmations system delivers powerful, personalized positive statements every single day — designed to rewire negative thought patterns and build lasting emotional resilience. Unlike generic affirmation apps, KanAura\'s affirmations respond to your actual emotional state, mood history, and wellness goals.',
+      bullets: [
+        { icon: '🌅', text: 'Greeting affirmations: Every dashboard visit begins with a fresh, context-aware affirmation — morning energy, afternoon focus, or evening calm.' },
+        { icon: '🔄', text: 'Instant refresh: Not feeling that one? Tap "✨ New" to instantly generate a different affirmation — 10+ carefully crafted statements in the rotation.' },
+        { icon: '💜', text: 'Emotion-matched: Affirmations are intelligently matched to your most recent mood — calm and grounding when you\'re anxious, energizing when you\'re motivated.' },
+        { icon: '🤖', text: 'AI-enhanced: Through the AI Companion, request custom affirmations for any situation — before a big meeting, after a hard day, or during moments of self-doubt.' },
+        { icon: '📈', text: 'Builds over time: Regular positive affirmations have been clinically shown to reduce stress hormones and improve emotional regulation within 2–4 weeks.' }
+      ],
+      primaryLabel: '🌟 Get My Affirmation',
+      primaryHref: 'signup.html'
+    }
+  };
+
+  (function initFeatureModal() {
+    const overlay   = document.getElementById('feature-modal-overlay');
+    const modal     = document.getElementById('feature-modal');
+    const closeBtn  = document.getElementById('modal-close');
+    const iconEl    = document.getElementById('modal-icon');
+    const titleEl   = document.getElementById('modal-title');
+    const taglineEl = document.getElementById('modal-tagline');
+    const descEl    = document.getElementById('modal-desc');
+    const bulletsEl = document.getElementById('modal-bullets');
+    const footerEl  = document.getElementById('modal-footer');
+
+    function openModal(key) {
+      const data = FEATURE_DATA[key];
+      if (!data) return;
+      iconEl.textContent    = data.icon;
+      titleEl.textContent   = data.title;
+      taglineEl.textContent = data.tagline;
+      descEl.textContent    = data.desc;
+      bulletsEl.innerHTML   = data.bullets.map(b =>
+        `<li><span class="bullet-icon">${b.icon}</span><span>${b.text}</span></li>`
+      ).join('');
+      footerEl.innerHTML =
+        `<a href="${data.primaryHref}" class="btn-modal-primary">${data.primaryLabel}</a>` +
+        `<button class="btn-modal-outline" onclick="closeFeatureModal()">Close</button>`;
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      modal.scrollTop = 0;
+    }
+
+    window.closeFeatureModal = function() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+
+    document.querySelectorAll('.feature-card[data-feature]').forEach(card => {
+      card.addEventListener('click', () => openModal(card.dataset.feature));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(card.dataset.feature); }
+      });
+    });
+
+    overlay.addEventListener('click', e => { if (e.target === overlay) window.closeFeatureModal(); });
+    closeBtn.addEventListener('click', window.closeFeatureModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeFeatureModal(); });
+  })();
+
+  
+  function addRipple(e) {
+    const btn = e.currentTarget;
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple-effect';
+    ripple.style.cssText = `left:${x}px; top:${y}px; width:${btn.offsetWidth}px; height:${btn.offsetWidth}px; margin-left:${-btn.offsetWidth/2}px; margin-top:${-btn.offsetWidth/2}px;`;
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+  }
+
+  document.querySelectorAll('.btn, .btn-cta-white').forEach(btn => {
+    btn.addEventListener('click', addRipple);
+  });
+
+  
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+      card.style.setProperty('--mx', x + '%');
+      card.style.setProperty('--my', y + '%');
+    });
+  });
+
+  
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        const top = target.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+  
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const rect = btn.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+      btn.style.setProperty('--rx', x + '%');
+      btn.style.setProperty('--ry', y + '%');
+    });
+  });
+</script>
+
+</body>
+</html>

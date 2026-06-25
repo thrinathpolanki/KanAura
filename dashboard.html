@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanAura — Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --primary-light: #A78BFA;
+      --primary-dark: #6D28D9;
+      --secondary: #38BDF8;
+      --accent: #F472B6;
+      --mint: #34D399;
+      --navy: #0F172A;
+      --danger: #F87171;
+      --warning: #FBBF24;
+      --success: #34D399;
+      --info: #38BDF8;
+      --bg-dark: #060B1A;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.10);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --sidebar-bg: rgba(15, 23, 42, 0.95);
+      --topbar-bg: rgba(6, 11, 26, 0.90);
+      --sidebar-w: 260px;
+      --topbar-h: 64px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.3s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #F0F4FF;
+      --bg-card: rgba(139, 92, 246, 0.06);
+      --border: rgba(139, 92, 246, 0.15);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --sidebar-bg: rgba(240, 244, 255, 0.97);
+      --topbar-bg: rgba(240, 244, 255, 0.92);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--transition-normal), color var(--transition-normal);
+    }
+
+    body {
+      opacity: 0;
+      animation: fadeInPage 0.5s ease 0.1s forwards;
+    }
+
+    @keyframes fadeInPage {
+      to {
+        opacity: 1;
+      }
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-family: inherit;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 200;
+      transition: transform var(--transition-normal);
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-icon {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.6));
+    }
+
+    .nav-section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 16px 12px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      margin-bottom: 4px;
+    }
+
+    .nav-item span:first-child {
+      font-size: 1.1rem;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transform: translateX(4px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(56, 189, 248, 0.1));
+      color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+
+    .sidebar-spacer {
+      flex: 1;
+    }
+
+    .sidebar-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-logout {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-logout:hover {
+      background: rgba(248, 113, 113, 0.18);
+      transform: translateX(4px);
+    }
+
+    .main-wrapper {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .menu-toggle:hover {
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    .topbar-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+      color: var(--text-primary);
+    }
+
+    #theme-toggle:hover {
+      background: rgba(139, 92, 246, 0.2);
+      transform: rotate(15deg);
+    }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.5);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .user-avatar:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.7);
+    }
+
+    .page-content {
+      flex: 1;
+      padding: 28px 24px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+    }
+
+    .glass-card:hover {
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.18);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-icon {
+      font-size: 1.1rem;
+    }
+
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35) 0%, rgba(56, 189, 248, 0.25) 60%, rgba(244, 114, 182, 0.18) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.25), transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .welcome-greeting {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, rgba(139, 92, 246, 0.9));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    [data-theme="light"] .welcome-greeting {
+      background: linear-gradient(135deg, var(--navy) 30%, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-date {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .affirmation-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 16px 20px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .affirmation-text {
+      flex: 1;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: opacity var(--transition-normal);
+    }
+
+    .btn-affirmation {
+      padding: 9px 18px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-affirmation:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: all var(--transition-normal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.25);
+    }
+
+    .stat-card.energy {
+      border-top: 2px solid var(--primary);
+    }
+
+    .stat-card.streak {
+      border-top: 2px solid var(--warning);
+    }
+
+    .stat-card.sessions {
+      border-top: 2px solid var(--mint);
+    }
+
+    .stat-card.mood {
+      border-top: 2px solid var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .ring-chart {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 10px;
+    }
+
+    .ring-svg {
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 6;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .ring-fill.energy-fill {
+      stroke: url(#energyGrad);
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .stat-emoji {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .qa-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      color: var(--text-primary);
+    }
+
+    .qa-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(139, 92, 246, 0.25);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .qa-icon {
+      font-size: 2rem;
+      transition: transform var(--transition-fast);
+    }
+
+    .qa-card:hover .qa-icon {
+      transform: scale(1.2) rotate(-5deg);
+    }
+
+    .qa-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .qa-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .suggestion-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 100px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .suggestion-pill:hover {
+      background: rgba(139, 92, 246, 0.18);
+      transform: translateX(4px);
+    }
+
+    .stress-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all var(--transition-normal);
+    }
+
+    .stress-card.critical {
+      border-color: #EF4444;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+      animation: stressPulse 2s ease-in-out infinite;
+    }
+
+    .stress-card.high {
+      border-color: #FB923C;
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.2);
+    }
+
+    .stress-card.moderate {
+      border-color: #FBBF24;
+    }
+
+    .stress-card.low {
+      border-color: #34D399;
+    }
+
+    @keyframes stressPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+      }
+    }
+
+    .stress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stress-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stress-level-badge {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .stress-level-badge.critical {
+      background: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+    }
+
+    .stress-level-badge.high {
+      background: rgba(251, 146, 60, 0.2);
+      color: #FB923C;
+    }
+
+    .stress-level-badge.moderate {
+      background: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+    }
+
+    .stress-level-badge.low {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34D399;
+    }
+
+    .stress-gauge-wrap {
+      margin: 16px 0;
+    }
+
+    .stress-percentage {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .gauge-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gauge-fill.critical {
+      background: linear-gradient(90deg, #F87171, #EF4444);
+    }
+
+    .gauge-fill.high {
+      background: linear-gradient(90deg, #FB923C, #F97316);
+    }
+
+    .gauge-fill.moderate {
+      background: linear-gradient(90deg, #FBBF24, #F59E0B);
+    }
+
+    .gauge-fill.low {
+      background: linear-gradient(90deg, #34D399, #10B981);
+    }
+
+    .stress-trend {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .stress-explanation {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .stress-tip {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(139, 92, 246, 0.08);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .stress-day-dots {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .stress-day-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      transition: transform var(--transition-fast);
+    }
+
+    .stress-day-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .emotion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .emotion-entry {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .emotion-entry:hover {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: rgba(139, 92, 246, 0.3);
+    }
+
+    .emotion-emoji {
+      font-size: 1.5rem;
+    }
+
+    .emotion-info {
+      flex: 1;
+    }
+
+    .emotion-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .emotion-time {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .emotion-score {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-log-mood {
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      box-shadow: 0 4px 15px rgba(244, 114, 182, 0.3);
+    }
+
+    .btn-log-mood:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(244, 114, 182, 0.45);
+    }
+
+    .progress-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .progress-ring-container {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .progress-ring-svg {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 8;
+    }
+
+    .progress-ring-fill {
+      fill: none;
+      stroke: url(#progressGrad);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .progress-ring-pct {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .progress-ring-label {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-text-wrap {
+      flex: 1;
+    }
+
+    .progress-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .daily-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .check-item:hover {
+      background: var(--bg-card);
+    }
+
+    .check-item.done {
+      color: var(--text-primary);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .check-item.done .check-box {
+      background: linear-gradient(135deg, var(--primary), var(--mint));
+      border-color: transparent;
+    }
+
+    .week-analysis {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .week-grid {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+
+    .week-day-card {
+      min-width: 90px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+
+    .week-day-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .week-day-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .week-day-emoji {
+      font-size: 1.5rem;
+      margin: 8px 0;
+    }
+
+    .week-day-score {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .week-day-date {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+
+    .week-trend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trend-up {
+      color: var(--mint);
+    }
+
+    .trend-down {
+      color: var(--danger);
+    }
+
+    .trend-neutral {
+      color: var(--warning);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      animation: toastIn 0.35s ease forwards;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: all;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toast.out {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 190;
+      backdrop-filter: blur(4px);
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-purple {
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .badge-green {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--mint);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .badge-pink {
+      background: rgba(244, 114, 182, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+    }
+
+    @keyframes glowPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(139, 92, 246, 0.6);
+      }
+    }
+
+    .glow-pulse {
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+
+    @media (max-width: 1100px) {
+      .page-content {
+        grid-template-columns: 1fr;
+      }
+
+      .col-right {
+        order: -1;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(calc(-1 * var(--sidebar-w)));
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+      }
+
+      .page-content {
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .welcome-greeting {
+        font-size: 1.4rem;
+      }
+
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .week-grid {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .affirmation-box {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="energyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8B5CF6" />
+        <stop offset="100%" stop-color="#38BDF8" />
+      </linearGradient>
+      <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#34D399" />
+        <stop offset="100%" stop-color="#38BDF8" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🌿</span>
+        <span>KanAura</span>
+      </div>
+      <div class="nav-section-label">Menu</div>
+      <a href="dashboard.html" class="nav-item active"><span>🏠</span> Dashboard</a>
+      <a href="aibot.html" class="nav-item"><span>🤖</span> AI Companion</a>
+      <a href="moodtracker.html" class="nav-item"><span>😊</span> Mood Tracker</a>
+      <a href="meditation.html" class="nav-item"><span>🧘</span> Meditation</a>
+      <a href="analytics.html" class="nav-item"><span>📊</span> Analytics</a>
+      <a href="profile.html" class="nav-item"><span>👤</span> Profile</a>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <div class="emotion-entry" style="margin-bottom:12px; cursor:default;">
+          <div class="user-avatar" id="sidebar-avatar" style="width:34px;height:34px;font-size:0.85rem;">U</div>
+          <div class="emotion-info">
+            <div class="emotion-label" id="sidebar-user-name">Loading…</div>
+            <div class="emotion-time" id="sidebar-user-email">—</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()"><span>🚪</span> Sign Out</button>
+      </div>
+    </nav>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <div class="topbar-title">🌿 Dashboard</div>
+        <div class="topbar-actions">
+          <button id="theme-toggle" onclick="ThemeManager.toggle(); refreshAllData()" aria-label="Toggle theme">☀️</button>
+          <div class="user-avatar" id="user-avatar" title="Profile">U</div>
+        </div>
+      </header>
+
+      <main class="page-content" id="page-content">
+        <div class="col-main">
+          <div class="welcome-card glass-card" id="welcome-card">
+            <div class="welcome-greeting" id="greeting-text">Good day! 🌟</div>
+            <div class="welcome-date" id="date-text">Loading date…</div>
+            <div class="affirmation-box">
+              <div class="affirmation-text" id="affirmation-text">Loading your affirmation…</div>
+              <button class="btn-affirmation" onclick="newAffirmation()">✨ New</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card energy glow-pulse">
+              <div class="stat-label">⚡ Energy Score</div>
+              <div class="ring-chart">
+                <svg class="ring-svg" width="70" height="70" viewBox="0 0 70 70">
+                  <circle class="ring-track" cx="35" cy="35" r="28" />
+                  <circle class="ring-fill energy-fill" id="energy-ring" cx="35" cy="35" r="28"
+                    stroke-dasharray="175.93" stroke-dashoffset="175.93" />
+                </svg>
+                <div class="ring-label" id="energy-score">–</div>
+              </div>
+              <div class="stat-sub">out of 100</div>
+            </div>
+            <div class="stat-card streak">
+              <div class="stat-label">🔥 Current Streak</div>
+              <div class="stat-emoji">🔥</div>
+              <div class="stat-value" id="streak-value">–</div>
+              <div class="stat-sub" id="streak-sub">days in a row</div>
+            </div>
+            <div class="stat-card sessions">
+              <div class="stat-label">✨ Longest Streak</div>
+              <div class="stat-emoji">🏆</div>
+              <div class="stat-value" id="longest-streak-value">–</div>
+              <div class="stat-sub" id="longest-streak-sub">record</div>
+            </div>
+            <div class="stat-card mood">
+              <div class="stat-label">😊 Today's Mood</div>
+              <div class="stat-emoji" id="mood-emoji">❓</div>
+              <div class="stat-value" id="mood-label" style="font-size:1rem">–</div>
+              <div class="stat-sub" id="mood-time">Not logged yet</div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title"><span class="card-title-icon">⚡</span> Quick Actions</div>
+            <div class="quick-actions">
+              <a href="aibot.html" class="qa-card">
+                <div class="qa-icon">🤖</div>
+                <div class="qa-label">Talk to AI</div>
+                <div class="qa-sub">Get support now</div>
+              </a>
+              <a href="moodtracker.html" class="qa-card">
+                <div class="qa-icon">😊</div>
+                <div class="qa-label">Log Mood</div>
+                <div class="qa-sub">Track your feeling</div>
+              </a>
+              <a href="meditation.html" class="qa-card">
+                <div class="qa-icon">🧘</div>
+                <div class="qa-label">Meditate</div>
+                <div class="qa-sub">Find your calm</div>
+              </a>
+              <a href="analytics.html" class="qa-card">
+                <div class="qa-icon">📊</div>
+                <div class="qa-label">View Analytics</div>
+                <div class="qa-sub">Insights & trends</div>
+              </a>
+              <a href="moodtracker.html" class="qa-card">
+                <div class="qa-icon">📝</div>
+                <div class="qa-label">Journal Today</div>
+                <div class="qa-sub">Express yourself</div>
+              </a>
+              <div class="qa-card" style="cursor:default" id="goal-card">
+                <div class="qa-icon">🌟</div>
+                <div class="qa-label">Daily Goal</div>
+                <div class="goal-input-wrap">
+                  <input type="text" class="goal-input" id="goal-input" placeholder="Set your goal…" maxlength="60"
+                    style="width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text-primary);font-size:0.75rem;" />
+                  <button class="btn-set-goal" onclick="saveGoal()"
+                    style="width:100%;margin-top:6px;padding:6px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:0.72rem;font-weight:600;">Set
+                    Goal ✓</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week-analysis">
+            <div class="flex-between" style="margin-bottom: 16px;">
+              <div class="card-title" style="margin-bottom:0"><span class="card-title-icon">📅</span> Last 7 Days Mood
+              </div>
+              <span class="badge badge-purple" id="week-range">This Week</span>
+            </div>
+            <div class="week-grid" id="week-grid">
+              <div class="week-day-card skeleton">
+                <div class="skeleton" style="height:80px;width:100%;"></div>
+              </div>
+            </div>
+            <div class="week-trend" id="week-trend">
+              <span>7-day trend:</span>
+              <span id="trend-indicator">—</span>
+            </div>
+          </div>
+
+          <div class="stress-card" id="stress-card">
+            <div class="stress-header">
+              <div class="stress-title"><span class="card-title-icon">🌡️</span> Stress Indicator</div>
+              <span class="stress-level-badge" id="stress-level-badge">—</span>
+            </div>
+            <div class="stress-percentage" id="stress-percentage">—%</div>
+            <div class="stress-gauge-wrap">
+              <div class="gauge-track">
+                <div class="gauge-fill" id="stress-gauge" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="stress-trend">
+              <span>😌 Low</span>
+              <span>😐 Moderate</span>
+              <span>😰 High</span>
+              <span>⚠️ Critical</span>
+            </div>
+            <div class="stress-explanation" id="stress-explanation">
+              Calculating stress based on your recent mood trends...
+            </div>
+            <div class="stress-day-dots" id="stress-day-dots"></div>
+            <div class="stress-tip" id="stress-tip">
+              🌿 Take three slow, deep breaths. You've got this.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="glass-card">
+            <div class="flex-between" style="margin-bottom:14px">
+              <div class="card-title" style="margin-bottom:0"><span class="card-title-icon">💜</span> Recent Emotions
+              </div>
+              <span class="badge badge-green">Live</span>
+            </div>
+            <div class="emotion-list" id="emotion-list">
+              <div class="skeleton" style="height:56px;border-radius:12px;margin-bottom:4px"></div>
+              <div class="skeleton" style="height:56px;border-radius:12px;margin-bottom:4px"></div>
+            </div>
+            <a href="moodtracker.html"><button class="btn-log-mood">😊 Log New Mood</button></a>
+          </div>
+
+          <div class="glass-card">
+            <div class="flex-between" style="margin-bottom:16px">
+              <div class="card-title" style="margin-bottom:0"><span class="card-title-icon">🤖</span> AI Wellness
+                Suggestions</div>
+              <span class="badge badge-pink" id="suggestion-mood-badge">Based on your mood</span>
+            </div>
+            <div class="suggestions-list" id="suggestions-list">
+              <div class="skeleton" style="height:48px;border-radius:100px;margin-bottom:8px"></div>
+              <div class="skeleton" style="height:48px;border-radius:100px;margin-bottom:8px"></div>
+              <div class="skeleton" style="height:48px;border-radius:100px"></div>
+            </div>
+            <a href="aibot.html"><button class="btn-analysis"
+                style="width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;">🔍
+                Get Full Analysis</button></a>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title"><span class="card-title-icon">✅</span> Daily Progress</div>
+            <div class="progress-ring-wrap">
+              <div class="progress-ring-container">
+                <svg class="progress-ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                  <circle class="progress-ring-track" cx="40" cy="40" r="32" />
+                  <circle class="progress-ring-fill" id="progress-ring" cx="40" cy="40" r="32" stroke-dasharray="201.06"
+                    stroke-dashoffset="201.06" />
+                </svg>
+                <div class="progress-ring-center">
+                  <span class="progress-ring-pct" id="progress-pct">0%</span>
+                  <span class="progress-ring-label">done</span>
+                </div>
+              </div>
+              <div class="progress-text-wrap">
+                <div class="progress-title">Today's Goals</div>
+                <div class="progress-sub" id="progress-sub">Complete your daily wellness checklist ✨</div>
+              </div>
+            </div>
+            <div class="daily-checklist" id="daily-checklist">
+              <div class="check-item" id="check-mood" onclick="attemptTaskComplete('mood')">
+                <div class="check-box">✓</div>
+                <span>😊 Mood log today</span>
+              </div>
+              <div class="check-item" id="check-meditation" onclick="attemptTaskComplete('meditation')">
+                <div class="check-box">✓</div>
+                <span>🧘 Meditation session</span>
+              </div>
+              <div class="check-item" id="check-chat" onclick="attemptTaskComplete('ai')">
+                <div class="check-box">✓</div>
+                <span>🤖 AI companion chat</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="text/plain" id="legacy-dashboard-runtime">
+    // ============================================
+    // FIREBASE INITIALIZATION
+    // ============================================
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // ============================================
+    // GLOBAL VARIABLES
+    // ============================================
+    let currentUser = null;
+    let moodEntries = [];
+    let meditationSessions = [];
+    let aiChats = [];
+    let moodChartInstance = null;
+    let refreshInterval = null;
+    let streakData = { currentStreak: 0, longestStreak: 0, lastStreakDate: null };
+    let todayProgress = { moodLogged: false, aiChatUsed: false, meditationCompleted: false, percentComplete: 0 };
+
+    const EMOTION_EMOJIS = {
+      happy: { emoji: '😊', color: '#FBBF24', score: 8 },
+      amazing: { emoji: '😄', color: '#34D399', score: 10 },
+      excited: { emoji: '🤩', color: '#F472B6', score: 9 },
+      okay: { emoji: '🙂', color: '#FBBF24', score: 6 },
+      neutral: { emoji: '😐', color: '#94A3B8', score: 5 },
+      sad: { emoji: '😢', color: '#38BDF8', score: 3 },
+      'very sad': { emoji: '😭', color: '#60A5FA', score: 2 },
+      angry: { emoji: '😠', color: '#F87171', score: 2 },
+      anxious: { emoji: '😰', color: '#F472B6', score: 3 },
+      calm: { emoji: '😌', color: '#34D399', score: 7 },
+      motivated: { emoji: '🚀', color: '#8B5CF6', score: 8 },
+      lonely: { emoji: '🥺', color: '#94A3B8', score: 3 }
+    };
+
+    ThemeManager.init();
+
+    // ============================================
+    // AUTHENTICATION
+    // ============================================
+    requireAuth(async user => {
+      currentUser = user;
+      const initial = (user.displayName || user.email || 'U')[0].toUpperCase();
+      document.getElementById('user-avatar').textContent = initial;
+      document.getElementById('sidebar-avatar').textContent = initial;
+      document.getElementById('sidebar-user-name').textContent = user.displayName || user.email?.split('@')[0] || 'Friend';
+      document.getElementById('sidebar-user-email').textContent = user.email || '';
+      updateGreetingName(user.displayName);
+
+      await loadAllDashboardData();
+      setupRealtimeListeners();
+      startAutoRefresh();
+    });
+
+    // ============================================
+    // REAL-TIME FIRESTORE LISTENERS
+    // ============================================
+    function setupRealtimeListeners() {
+      if (!currentUser) return;
+
+      // Listen for mood changes
+      db.collection('moods')
+        .where('uid', '==', currentUser.uid)
+        .orderBy('timestamp', 'desc')
+        .limit(20)
+        .onSnapshot(() => refreshDashboardData());
+
+      // Listen for meditation session changes
+      db.collection('meditation_sessions')
+        .where('uid', '==', currentUser.uid)
+        .limit(20)
+        .onSnapshot(() => refreshDashboardData());
+
+      // Listen for conversation changes
+      db.collection('conversations')
+        .where('userId', '==', currentUser.uid)
+        .limit(20)
+        .onSnapshot(() => refreshDashboardData());
+
+      // Listen for streak changes
+      db.collection('streaks').doc(currentUser.uid)
+        .onSnapshot((doc) => {
+          if (doc.exists) {
+            streakData = {
+              currentStreak: doc.data().currentStreak || 0,
+              longestStreak: doc.data().longestStreak || 0,
+              lastStreakDate: doc.data().lastStreakDate?.toDate() || null
+            };
+            updateStreakDisplay();
+          }
+        });
+
+      // Listen for daily activity changes
+      const todayKey = Utils.getTodayKey();
+      db.collection('daily_activities').doc(`${currentUser.uid}_${todayKey}`)
+        .onSnapshot(async (doc) => {
+          await loadTodayProgress();
+          updateDailyProgressDisplay();
+        });
+    }
+
+    function startAutoRefresh() {
+      if (refreshInterval) clearInterval(refreshInterval);
+      refreshInterval = setInterval(() => refreshDashboardData(), 30000);
+    }
+
+    async function refreshDashboardData() {
+      await loadAllDashboardData();
+    }
+
+    // ============================================
+    // LOAD ALL DASHBOARD DATA
+    // ============================================
+    async function loadAllDashboardData() {
+      try {
+        await Promise.all([
+          loadMoodsFromFirestore(),
+          loadMeditationSessions(),
+          loadAIChats(),
+          loadStreakData(),
+          loadTodayProgress()
+        ]);
+        renderAllDashboardComponents();
+      } catch (err) {
+        console.warn('Error loading dashboard data:', err);
+        await loadMoodsFromLocalStorage();
+        renderAllDashboardComponents();
+      }
+    }
+
+    async function loadMoodsFromFirestore() {
+      if (!currentUser) return;
+      try {
+        const snap = await db.collection('moods')
+          .where('uid', '==', currentUser.uid)
+          .orderBy('timestamp', 'desc')
+          .limit(50)
+          .get();
+
+        moodEntries = [];
+        snap.forEach(doc => moodEntries.push({ id: doc.id, ...doc.data() }));
+        if (moodEntries.length > 0) localStorage.setItem('kanaura_moods', JSON.stringify(moodEntries));
+      } catch (err) {
+        console.warn('Firestore load error:', err);
+      }
+    }
+
+    async function loadMoodsFromLocalStorage() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('kanaura_moods') || '[]');
+        if (stored.length > 0 && moodEntries.length === 0) moodEntries = stored;
+      } catch (err) {
+        console.warn('LocalStorage load error:', err);
+      }
+    }
+
+    async function loadMeditationSessions() {
+      if (!currentUser) return;
+      try {
+        const snap = await db.collection('meditation_sessions')
+          .where('uid', '==', currentUser.uid)
+          .limit(100)
+          .get();
+        meditationSessions = [];
+        snap.forEach(doc => meditationSessions.push({ id: doc.id, ...doc.data() }));
+      } catch (err) {
+        console.warn('Meditation sessions load error:', err);
+        meditationSessions = [];
+      }
+    }
+
+    async function loadAIChats() {
+      if (!currentUser) return;
+      try {
+        const snap = await db.collection('conversations')
+          .where('userId', '==', currentUser.uid)
+          .limit(100)
+          .get();
+        aiChats = [];
+        snap.forEach(doc => {
+          const data = doc.data();
+          if (data.msgCount > 0 || (data.messages && data.messages.length > 0)) aiChats.push(data);
+        });
+      } catch (err) {
+        console.warn('AI chats load error:', err);
+        aiChats = [];
+      }
+    }
+
+    async function loadStreakData() {
+      if (!currentUser) return;
+      try {
+        const result = await StreakManager.getUserStreak(currentUser.uid, db);
+        streakData = result;
+        updateStreakDisplay();
+      } catch (err) {
+        console.warn('Streak load error:', err);
+      }
+    }
+
+    async function loadTodayProgress() {
+      if (!currentUser) return;
+      try {
+        todayProgress = await StreakManager.getTodayProgress(currentUser.uid, db);
+      } catch (err) {
+        console.warn('Progress load error:', err);
+      }
+    }
+
+    function updateStreakDisplay() {
+      document.getElementById('streak-value').textContent = streakData.currentStreak;
+      document.getElementById('longest-streak-value').textContent = streakData.longestStreak;
+      
+      if (streakData.lastStreakDate) {
+        const lastDate = new Date(streakData.lastStreakDate);
+        document.getElementById('streak-sub').innerHTML = `${streakData.currentStreak} days${lastDate.toDateString() === new Date().toDateString() ? ' (active today!)' : ''}`;
+      }
+    }
+
+    // ============================================
+    // TASK COMPLETION WITH VALIDATION
+    // ============================================
+    async function attemptTaskComplete(taskType) {
+      if (!currentUser) {
+        showToast('⚠️ Please log in to track your progress.', 'error');
+        return;
+      }
+
+      let completed = false;
+      let message = '';
+      let taskCompleted = false;
+
+      const todayStr = new Date().toDateString();
+
+      if (taskType === 'mood') {
+        const hasMoodToday = moodEntries.some(e => {
+          const d = getEntryDate(e);
+          return d && d.toDateString() === todayStr;
+        });
+        if (hasMoodToday) {
+          taskCompleted = true;
+          completed = true;
+          message = '✅ Mood logged today! Keep up the great work! 🌟';
+        } else {
+          message = '❌ No mood logged yet today. Please log your mood first. 😊';
+        }
+      } 
+      else if (taskType === 'meditation') {
+        const hasMeditationToday = meditationSessions.some(s => {
+          const sDate = s.timestamp?.toDate ? s.timestamp.toDate() : (s.localTime ? new Date(s.localTime) : null);
+          return sDate && sDate.toDateString() === todayStr;
+        });
+        if (hasMeditationToday) {
+          taskCompleted = true;
+          completed = true;
+          message = '✅ Meditation completed today! Great job staying mindful! 🧘';
+        } else {
+          message = '❌ No meditation session today. Complete a meditation session first. 🧘';
+        }
+      } 
+      else if (taskType === 'ai') {
+        const hasAIChatToday = aiChats.some(c => {
+          const cDate = c.startedAt?.toDate ? c.startedAt.toDate() : null;
+          return cDate && cDate.toDateString() === todayStr;
+        });
+        if (hasAIChatToday) {
+          taskCompleted = true;
+          completed = true;
+          message = '✅ AI chat completed today! Your emotional awareness is growing! 🤖';
+        } else {
+          message = '❌ No AI chat today. Talk to Aura first to mark this task complete. 🤖';
+        }
+      }
+
+      if (taskCompleted) {
+        // Task already completed - update streak manager to ensure it's recorded
+        await StreakManager.updateTaskCompletion(currentUser.uid, db, taskType, true);
+        await refreshDashboardData();
+        const checkEl = document.getElementById(`check-${taskType === 'mood' ? 'mood' : taskType === 'meditation' ? 'meditation' : 'chat'}`);
+        if (checkEl) checkEl.classList.add('done');
+        showToast(message, 'success');
+      } else {
+        showToast(message, 'error');
+      }
+      
+      await updateDailyProgressDisplay();
+    }
+
+    function getEntryDate(entry) {
+      if (entry.timestamp && typeof entry.timestamp.toDate === 'function') return entry.timestamp.toDate();
+      if (entry.localTime) return new Date(entry.localTime);
+      if (entry.timestamp) return new Date(entry.timestamp);
+      return null;
+    }
+
+    // ============================================
+    // RENDER ALL DASHBOARD COMPONENTS
+    // ============================================
+    function renderAllDashboardComponents() {
+      updateStatsAndEnergy();
+      updateTodayMood();
+      renderRecentEmotions();
+      renderMoodChart();
+      renderStressIndicator();
+      renderSmartSuggestions();
+      updateDailyProgressDisplay();
+      renderLast7DaysMood();
+    }
+
+    function updateStatsAndEnergy() {
+      const recentMoods = moodEntries.slice(0, 10);
+      const validMoods = recentMoods.filter(m => m.value || m.score);
+      const avgMood = validMoods.length ? validMoods.reduce((s, m) => s + (m.value || m.score || 5), 0) / validMoods.length : 5;
+      const energyScore = Math.round((avgMood / 10) * 100);
+
+      const circumference = 175.93;
+      const offset = circumference - (energyScore / 100) * circumference;
+      const ring = document.getElementById('energy-ring');
+      if (ring) ring.style.strokeDashoffset = offset;
+      document.getElementById('energy-score').textContent = energyScore;
+
+      const totalSessions = meditationSessions.length;
+      document.getElementById('sessions-value').textContent = totalSessions;
+    }
+
+    function updateTodayMood() {
+      const todayStr = new Date().toDateString();
+      const todayEntry = moodEntries.find(e => {
+        const d = getEntryDate(e);
+        return d && d.toDateString() === todayStr;
+      });
+
+      if (todayEntry) {
+        const moodKey = (todayEntry.mood || todayEntry.emotion || 'neutral').toLowerCase();
+        const moodData = EMOTION_EMOJIS[moodKey] || EMOTION_EMOJIS.neutral;
+        document.getElementById('mood-emoji').textContent = todayEntry.emoji || moodData.emoji;
+        document.getElementById('mood-label').textContent = todayEntry.mood || todayEntry.emotion || 'Neutral';
+        document.getElementById('mood-time').textContent = 'Today';
+      } else {
+        document.getElementById('mood-emoji').textContent = '🌱';
+        document.getElementById('mood-label').textContent = 'No mood yet';
+        document.getElementById('mood-time').textContent = 'Log your first mood!';
+      }
+    }
+
+    function renderRecentEmotions() {
+      const container = document.getElementById('emotion-list');
+      const recentEntries = moodEntries.slice(0, 5);
+
+      if (!recentEntries.length) {
+        container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary)">No moods logged yet 😊</div>';
+        return;
+      }
+
+      container.innerHTML = recentEntries.map(entry => {
+        const moodKey = (entry.mood || entry.emotion || 'neutral').toLowerCase();
+        const moodData = EMOTION_EMOJIS[moodKey] || EMOTION_EMOJIS.neutral;
+        const dateObj = getEntryDate(entry);
+        const timeStr = dateObj ? timeAgo(dateObj) : 'Recently';
+        const score = entry.value || entry.score || 5;
+
+        return `
+      <div class="emotion-entry">
+        <div class="emotion-emoji">${entry.emoji || moodData.emoji}</div>
+        <div class="emotion-info">
+          <div class="emotion-label">${entry.mood || entry.emotion || 'Neutral'}</div>
+          <div class="emotion-time">${timeStr}</div>
+        </div>
+        <div class="emotion-score">${score}/10</div>
+      </div>
+    `;
+      }).join('');
+    }
+
+    function renderMoodChart() {
+      const ctx = document.getElementById('mood-chart');
+      if (!ctx) return;
+
+      const chartCtx = ctx.getContext('2d');
+      const days = [];
+      const scores = [];
+      const today = new Date();
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dayStr = d.toDateString();
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+        days.push(dayName);
+
+        const dayEntries = moodEntries.filter(e => {
+          const ed = getEntryDate(e);
+          return ed && ed.toDateString() === dayStr;
+        });
+        dayEntries.sort((a, b) => {
+          const da = getEntryDate(a);
+          const db = getEntryDate(b);
+          return db - da;
+        });
+        const entry = dayEntries[0];
+        scores.push(entry ? (entry.value || entry.score || 5) : null);
+      }
+
+      if (moodChartInstance) moodChartInstance.destroy();
+
+      moodChartInstance = new Chart(chartCtx, {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [{
+            label: 'Mood Score',
+            data: scores,
+            borderColor: '#8B5CF6',
+            backgroundColor: 'rgba(139,92,246,0.1)',
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: scores.map(s => s !== null ? '#8B5CF6' : '#94A3B8'),
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.raw !== null ? `Mood: ${ctx.raw}/10` : 'No entry'
+              }
+            }
+          },
+          scales: {
+            y: { min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { stepSize: 2 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderLast7DaysMood() {
+      const container = document.getElementById('week-grid');
+      const today = new Date();
+      const days = [];
+      let totalScore = 0;
+      let validCount = 0;
+      let previousScore = null;
+      let trend = 'neutral';
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dayStr = d.toDateString();
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const dayDate = d.getDate();
+
+        const dayEntries = moodEntries.filter(e => {
+          const ed = getEntryDate(e);
+          return ed && ed.toDateString() === dayStr;
+        });
+        dayEntries.sort((a, b) => {
+          const da = getEntryDate(a);
+          const db = getEntryDate(b);
+          return db - da;
+        });
+        const entry = dayEntries[0];
+        const score = entry ? (entry.value || entry.score || 5) : null;
+        const moodKey = entry ? (entry.mood || entry.emotion || 'neutral').toLowerCase() : 'neutral';
+        const moodData = EMOTION_EMOJIS[moodKey] || EMOTION_EMOJIS.neutral;
+
+        if (score !== null) {
+          totalScore += score;
+          validCount++;
+        }
+
+        if (score !== null && previousScore !== null) {
+          if (score > previousScore) trend = 'up';
+          else if (score < previousScore) trend = 'down';
+        }
+        previousScore = score;
+
+        days.push({
+          name: dayName,
+          date: dayDate,
+          score: score,
+          emoji: entry ? (entry.emoji || moodData.emoji) : '❓',
+          mood: entry ? (entry.mood || entry.emotion || 'No entry') : 'No entry'
+        });
+      }
+
+      const avgScore = validCount > 0 ? (totalScore / validCount).toFixed(1) : '—';
+      const trendIcon = trend === 'up' ? '📈 Upward trend' : trend === 'down' ? '📉 Downward trend' : '➡️ Stable';
+      const trendClass = trend === 'up' ? 'trend-up' : trend === 'down' ? 'trend-down' : 'trend-neutral';
+
+      container.innerHTML = days.map(day => `
+    <div class="week-day-card">
+      <div class="week-day-name">${day.name}</div>
+      <div class="week-day-emoji">${day.emoji}</div>
+      <div class="week-day-score">${day.score !== null ? day.score + '/10' : '—'}</div>
+      <div class="week-day-date">${day.date}</div>
+    </div>
+  `).join('');
+
+      document.getElementById('week-trend').innerHTML = `
+    <span>7-day avg: <strong>${avgScore}/10</strong></span>
+    <span class="${trendClass}">${trendIcon}</span>
+  `;
+    }
+
+    function renderStressIndicator() {
+      const stressCard = document.getElementById('stress-card');
+      const last7Days = getLast7DaysMoods();
+
+      if (last7Days.length === 0) {
+        updateStressUI(stressCard, 0, 'No data', 'low', 'Log your moods to see your stress level');
+        return;
+      }
+
+      let totalMoodScore = 0;
+      let totalStressScore = 0;
+
+      for (let i = 0; i < last7Days.length; i++) {
+        const mood = last7Days[i];
+        const moodValue = mood.value || mood.score || 5;
+        totalMoodScore += moodValue;
+        const stressContribution = (10 - moodValue) * (1 + (i * 0.1));
+        totalStressScore += stressContribution;
+      }
+
+      const maxPossibleStress = (10 * (1 + 0.6)) * 7;
+      let stressPercentage = Math.min(100, Math.max(0, (totalStressScore / maxPossibleStress) * 100));
+      stressPercentage = Math.round(stressPercentage);
+
+      let level = 'low';
+      let levelText = 'Low Stress';
+      let explanation = '';
+
+      if (stressPercentage >= 80) {
+        level = 'critical';
+        levelText = 'Critical Stress';
+        explanation = `Your mood has been consistently low. This indicates high stress levels. Please prioritize self-care.`;
+      } else if (stressPercentage >= 60) {
+        level = 'high';
+        levelText = 'High Stress';
+        explanation = `Your mood trend shows significant fluctuation. Try incorporating daily breathing exercises.`;
+      } else if (stressPercentage >= 35) {
+        level = 'moderate';
+        levelText = 'Moderate Stress';
+        explanation = `Your mood has been relatively balanced with some variations.`;
+      } else {
+        level = 'low';
+        levelText = 'Low Stress';
+        explanation = `Your mood trend shows positive patterns. You're managing stress well!`;
+      }
+
+      const trend = calculateMoodTrend(last7Days);
+      if (trend === 'down' && level !== 'critical') {
+        if (level === 'low') level = 'moderate';
+        else if (level === 'moderate') level = 'high';
+        else if (level === 'high') level = 'critical';
+        levelText = level === 'critical' ? 'Critical Stress' :
+          level === 'high' ? 'High Stress (Trending Up)' :
+          level === 'moderate' ? 'Moderate Stress (Worsening)' : levelText;
+        explanation += ` Your mood has been trending downward.`;
+      } else if (trend === 'up' && level !== 'low') {
+        if (level === 'critical') level = 'high';
+        else if (level === 'high') level = 'moderate';
+        else if (level === 'moderate') level = 'low';
+        levelText = level === 'low' ? 'Low Stress (Improving)' : levelText;
+        explanation += ` Your mood is trending upward — great progress!`;
+      }
+
+      updateStressUI(stressCard, stressPercentage, levelText, level, explanation);
+      renderStressDayDots(last7Days);
+    }
+
+    function getLast7DaysMoods() {
+      const today = new Date();
+      const sevenDaysAgo = new Date(today);
+      sevenDaysAgo.setDate(today.getDate() - 7);
+
+      const dayMap = new Map();
+
+      moodEntries.forEach(entry => {
+        const entryDate = getEntryDate(entry);
+        if (entryDate && entryDate >= sevenDaysAgo) {
+          const dateKey = entryDate.toDateString();
+          if (!dayMap.has(dateKey) || (getEntryDate(dayMap.get(dateKey)) < entryDate)) {
+            dayMap.set(dateKey, entry);
+          }
+        }
+      });
+
+      const result = Array.from(dayMap.values());
+      result.sort((a, b) => {
+        const da = getEntryDate(a);
+        const db = getEntryDate(b);
+        return da - db;
+      });
+      return result;
+    }
+
+    function calculateMoodTrend(moods) {
+      if (moods.length < 3) return 'neutral';
+
+      const recentScores = moods.slice(-5).map(m => m.value || m.score || 5);
+      if (recentScores.length < 2) return 'neutral';
+
+      let upwardCount = 0;
+      let downwardCount = 0;
+
+      for (let i = 1; i < recentScores.length; i++) {
+        if (recentScores[i] > recentScores[i - 1]) upwardCount++;
+        else if (recentScores[i] < recentScores[i - 1]) downwardCount++;
+      }
+
+      if (upwardCount > downwardCount + 1) return 'up';
+      if (downwardCount > upwardCount + 1) return 'down';
+      return 'neutral';
+    }
+
+    function updateStressUI(card, percentage, levelText, level, explanation) {
+      card.className = `stress-card ${level}`;
+
+      const badge = document.getElementById('stress-level-badge');
+      badge.textContent = levelText;
+      badge.className = `stress-level-badge ${level}`;
+
+      document.getElementById('stress-percentage').textContent = `${percentage}%`;
+
+      const gaugeFill = document.getElementById('stress-gauge');
+      gaugeFill.style.width = `${percentage}%`;
+      gaugeFill.className = `gauge-fill ${level}`;
+
+      document.getElementById('stress-explanation').textContent = explanation;
+
+      const tipEl = document.getElementById('stress-tip');
+      const tips = {
+        low: '🌿 Great job managing your stress! Keep practicing mindfulness and celebrate your wins.',
+        moderate: '💙 Some stress is normal. Try the 4-7-8 breathing technique.',
+        high: '🧘 Take a 5-minute break right now. Close your eyes and focus on your breath.',
+        critical: '🛑 Your wellbeing matters most. Please take a real break and talk to someone you trust.'
+      };
+      tipEl.textContent = tips[level] || tips.moderate;
+    }
+
+    function renderStressDayDots(moods) {
+      const container = document.getElementById('stress-day-dots');
+      const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const today = new Date();
+      const dots = [];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dayStr = d.toDateString();
+        const mood = moods.find(m => {
+          const md = getEntryDate(m);
+          return md && md.toDateString() === dayStr;
+        });
+
+        let color = '#374151';
+        let scoreText = '—';
+
+        if (mood) {
+          const moodValue = mood.value || mood.score || 5;
+          scoreText = moodValue;
+          if (moodValue >= 8) color = '#34D399';
+          else if (moodValue >= 6) color = '#8B5CF6';
+          else if (moodValue >= 4) color = '#FBBF24';
+          else if (moodValue >= 2) color = '#FB923C';
+          else color = '#EF4444';
+        }
+
+        dots.push(`<div class="stress-day-dot" style="background:${color}" title="${days[i]}: ${scoreText}/10">${days[i]}</div>`);
+      }
+
+      container.innerHTML = dots.join('');
+    }
+
+    function renderSmartSuggestions() {
+      const container = document.getElementById('suggestions-list');
+      const badge = document.getElementById('suggestion-mood-badge');
+
+      const stressLevel = getCurrentStressLevel();
+      const dominantMood = getDominantMood();
+
+      let suggestions = [];
+
+      if (stressLevel === 'critical') {
+        badge.textContent = '⚠️ Urgent Support';
+        suggestions = [
+          '🆘 Your stress levels are very high. Please reach out to a trusted friend or mental health professional.',
+          '🧘 Stop and take 10 deep slow breaths right now.',
+          '🌿 Call or text a crisis helpline: 988 (US) or your local support number.',
+          '📝 Try the 5-4-3-2-1 grounding technique right now.'
+        ];
+      } else if (stressLevel === 'high') {
+        badge.textContent = '⚠️ High Stress Support';
+        suggestions = [
+          '🌬️ Try the 4-7-8 breathing technique: Inhale 4s, Hold 7s, Exhale 8s.',
+          '🧘 Take a 10-minute meditation break.',
+          '💜 Practice self-compassion: "I am doing the best I can right now."',
+          '🚶 Go for a 10-minute walk without your phone.'
+        ];
+      } else if (stressLevel === 'moderate') {
+        badge.textContent = '💙 Stress Management';
+        suggestions = [
+          '💪 You\'re managing well! Add a 5-minute mindfulness break to your day.',
+          '📖 Journal for 5 minutes about what went well today.',
+          '🎯 Set one small, achievable goal for today.',
+          '🧘 Try box breathing: Inhale 4s, Hold 4s, Exhale 4s, Hold 4s.'
+        ];
+      } else {
+        badge.textContent = '✨ Wellness Boost';
+        suggestions = [
+          '🌟 Great job maintaining balance! Share your positive energy with someone today.',
+          '📝 Write down 3 things you\'re grateful for right now.',
+          '🚀 Channel your good mood into a productive task.',
+          '🧘 Deepen your practice with a 15-minute guided meditation.'
+        ];
+      }
+
+      if (dominantMood && dominantMood !== 'neutral') {
+        const moodSuggestions = getMoodSpecificSuggestions(dominantMood);
+        suggestions = [...suggestions.slice(0, 2), ...moodSuggestions.slice(0, 2), ...suggestions.slice(2)];
+      }
+
+      suggestions = [...new Set(suggestions)].slice(0, 4);
+
+      container.innerHTML = suggestions.map(s => {
+        const match = s.match(/^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F)\s*(.*)/u);
+        let icon = '✨';
+        let text = s;
+        if (match) {
+          icon = match[1];
+          text = match[2];
+        }
+        return `<div class="suggestion-pill"><span>${icon}</span><span>${text}</span></div>`;
+      }).join('');
+    }
+
+    function getCurrentStressLevel() {
+      const stressCard = document.getElementById('stress-card');
+      if (stressCard.classList.contains('critical')) return 'critical';
+      if (stressCard.classList.contains('high')) return 'high';
+      if (stressCard.classList.contains('moderate')) return 'moderate';
+      return 'low';
+    }
+
+    function getDominantMood() {
+      if (moodEntries.length === 0) return 'neutral';
+
+      const moodCounts = {};
+      moodEntries.slice(0, 10).forEach(entry => {
+        const mood = (entry.mood || entry.emotion || 'neutral').toLowerCase();
+        moodCounts[mood] = (moodCounts[mood] || 0) + 1;
+      });
+
+      let dominant = 'neutral';
+      let maxCount = 0;
+      for (const [mood, count] of Object.entries(moodCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          dominant = mood;
+        }
+      }
+      return dominant;
+    }
+
+    function getMoodSpecificSuggestions(mood) {
+      const suggestions = {
+        happy: ['😊 Share your joy with someone you love', '📖 Journal your positive moments', '🌟 Celebrate your wins — big or small'],
+        sad: ['💙 Allow yourself to feel — it\'s okay', '🌬️ Try a 5-minute breathing exercise', '🤝 Reach out to a trusted friend'],
+        anxious: ['🌬️ Try the 4-7-8 breathing technique', '👁️ Name 5 things you can see right now', '✍️ Write down your worries to release them'],
+        angry: ['🌬️ Take 10 slow deep breaths', '🌳 Step outside for fresh air', '✍️ Journal your feelings without judgment'],
+        stressed: ['📋 Break tasks into tiny steps', '⏸️ Take a mindful 5-minute break', '💆 Practice progressive muscle relaxation'],
+        calm: ['🧘 Deepen your practice with a longer meditation', '🌟 Set positive intentions for today', '💜 Share your calm energy with others'],
+        motivated: ['🚀 Channel this energy into your top priority', '🎯 Set a SMART goal for today', '🏆 Celebrate small wins along the way'],
+        lonely: ['📱 Reach out to one person today', '🌐 Join an online community of like minds', '💜 Practice self-compassion meditation']
+      };
+      return suggestions[mood] || suggestions.calm;
+    }
+
+    async function updateDailyProgressDisplay() {
+      // Update checkboxes based on actual completed tasks from Firestore
+      const checkMood = document.getElementById('check-mood');
+      const checkMeditation = document.getElementById('check-meditation');
+      const checkChat = document.getElementById('check-chat');
+      
+      if (checkMood) {
+        if (todayProgress.moodLogged) checkMood.classList.add('done');
+        else checkMood.classList.remove('done');
+      }
+      if (checkMeditation) {
+        if (todayProgress.meditationCompleted) checkMeditation.classList.add('done');
+        else checkMeditation.classList.remove('done');
+      }
+      if (checkChat) {
+        if (todayProgress.aiChatUsed) checkChat.classList.add('done');
+        else checkChat.classList.remove('done');
+      }
+
+      // Update progress ring
+      const percentComplete = todayProgress.percentComplete;
+      const circumference = 201.06;
+      const offset = circumference - (percentComplete / 100) * circumference;
+      const ring = document.getElementById('progress-ring');
+      if (ring) ring.style.strokeDashoffset = offset;
+
+      document.getElementById('progress-pct').textContent = `${Math.round(percentComplete)}%`;
+      
+      const completedCount = todayProgress.completedCount || 0;
+      const subText = percentComplete === 100 ? '🎉 All goals complete! Amazing!' : `${completedCount}/3 tasks completed ✨`;
+      document.getElementById('progress-sub').textContent = subText;
+    }
+
+    // ============================================
+    // UTILITY FUNCTIONS
+    // ============================================
+    function timeAgo(date) {
+      const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function updateGreetingName(name) {
+      const now = new Date();
+      const hour = now.getHours();
+      let greeting = 'Good evening';
+      if (hour < 12) greeting = 'Good morning';
+      else if (hour < 17) greeting = 'Good afternoon';
+      const first = name ? name.split(' ')[0] : 'Friend';
+      document.getElementById('greeting-text').textContent = `${greeting}, ${first}! 🌟`;
+      document.getElementById('date-text').textContent = Utils.formatDate(now);
+    }
+
+    let currentAffirmationIndex = Math.floor(Math.random() * APP_CONFIG.affirmations.length);
+
+    function showAffirmation() {
+      const el = document.getElementById('affirmation-text');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = APP_CONFIG.affirmations[currentAffirmationIndex];
+        el.style.opacity = '1';
+      }, 300);
+    }
+
+    function newAffirmation() {
+      currentAffirmationIndex = (currentAffirmationIndex + 1) % APP_CONFIG.affirmations.length;
+      showAffirmation();
+      showToast('✨ New affirmation loaded!');
+    }
+
+    function saveGoal() {
+      const val = document.getElementById('goal-input').value.trim();
+      if (!val) return;
+      localStorage.setItem('kanaura_goal', val);
+      showToast(`🌟 Goal set: "${val}"`);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'success' ? 'success' : type === 'error' ? 'error' : 'info'}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️'}</span><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('out');
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('active');
+    }
+
+    async function handleLogout() {
+      try {
+        if (refreshInterval) clearInterval(refreshInterval);
+        await auth.signOut();
+        window.location.href = 'login.html';
+      } catch (err) {
+        showToast('⚠️ Logout failed. Try again.');
+      }
+    }
+
+    function refreshAllData() {
+      loadAllDashboardData();
+    }
+
+    function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const COLORS = ['#8B5CF6', '#38BDF8', '#F472B6', '#34D399'];
+
+      for (let i = 0; i < 55; i++) {
+        particles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.5 + 0.5,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          alpha: Math.random() * 0.5 + 0.15
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    initParticles();
+    showAffirmation();
+
+    const savedGoal = localStorage.getItem('kanaura_goal') || '';
+    if (savedGoal) document.getElementById('goal-input').value = savedGoal;
+
+    document.getElementById('goal-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveGoal();
+    });
+  </script>
+  <script src="dashboard-runtime.js"></script>
+
+  <div class="glass-card" style="margin-top:20px; display:none;">
+    <div class="flex-between" style="margin-bottom:16px">
+      <div class="card-title" style="margin-bottom:0"><span class="card-title-icon">📈</span> Mood Trend</div>
+      <span class="badge badge-purple">Last 7 days</span>
+    </div>
+    <div class="chart-container">
+      <canvas id="mood-chart"></canvas>
+    </div>
+  </div>
+
+</body>
+</html>

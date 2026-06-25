@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanAura — Welcome Back 🌸</title>
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    
+    :root {
+      --primary:    #8B5CF6;
+      --secondary:  #38BDF8;
+      --accent:     #F472B6;
+      --mint:       #34D399;
+      --navy:       #0F172A;
+      --bg-dark:    #060B1A;
+      --bg-card:    rgba(255,255,255,0.06);
+      --border:     rgba(255,255,255,0.1);
+      --text-main:  #F1F5F9;
+      --text-sub:   rgba(241,245,249,0.65);
+      --input-bg:   rgba(255,255,255,0.07);
+      --shadow-glow: 0 0 40px rgba(139,92,246,0.25);
+      --radius-card: 24px;
+      --radius-input: 14px;
+      --transition: 0.3s ease;
+    }
+
+    
+    [data-theme="light"] {
+      --bg-dark:   #F0F4FF;
+      --bg-card:   rgba(139,92,246,0.06);
+      --border:    rgba(139,92,246,0.18);
+      --text-main: #0F172A;
+      --text-sub:  rgba(15,23,42,0.6);
+      --input-bg:  rgba(139,92,246,0.05);
+      --shadow-glow: 0 0 40px rgba(139,92,246,0.15);
+    }
+
+    
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      overflow: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    
+    body { animation: pageFadeIn 0.6s ease forwards; }
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    
+    .left-panel {
+      flex: 0 0 48%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 50px;
+      background: linear-gradient(135deg, #8B5CF6 0%, #38BDF8 100%);
+    }
+
+    
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(244,114,182,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(52,211,153,0.2) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    
+    .breathing-orb {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+      animation: breathe 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1);   opacity: 0.6; }
+      50%       { transform: scale(1.2); opacity: 1;   }
+    }
+
+    
+    .left-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #fff;
+    }
+
+    .brand-logo-large {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .brand-logo-large .logo-emoji {
+      font-size: 3rem;
+      animation: floatEmoji 3s ease-in-out infinite;
+    }
+    @keyframes floatEmoji {
+      0%, 100% { transform: translateY(0);    }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .left-tagline {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      opacity: 0.92;
+      margin-bottom: 52px;
+      line-height: 1.6;
+      max-width: 360px;
+    }
+
+    
+    .features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: left;
+      max-width: 340px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 16px 20px;
+      backdrop-filter: blur(10px);
+      transition: transform var(--transition), background var(--transition);
+      animation: slideInLeft 0.6s ease forwards;
+      opacity: 0;
+    }
+    .feature-item:nth-child(1) { animation-delay: 0.3s; }
+    .feature-item:nth-child(2) { animation-delay: 0.5s; }
+    .feature-item:nth-child(3) { animation-delay: 0.7s; }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .feature-item:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateX(6px);
+    }
+
+    .feature-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .feature-text h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .feature-text p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+
+    
+    .right-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    
+    .right-panel::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 80% 10%, rgba(139,92,246,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 90%, rgba(56,189,248,0.08) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    
+    .theme-toggle-btn {
+      position: fixed;
+      top: 22px;
+      right: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(20px);
+      transition: transform var(--transition), background var(--transition);
+      z-index: 100;
+    }
+    .theme-toggle-btn:hover { transform: rotate(20deg) scale(1.1); }
+
+    
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 44px 40px;
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35), var(--shadow-glow);
+      animation: cardSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardSlideUp {
+      from { opacity: 0; transform: translateY(40px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1);    }
+    }
+
+    
+    .card-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .card-brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8B5CF6, #38BDF8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 14px rgba(139,92,246,0.4);
+    }
+    .card-brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #8B5CF6, #38BDF8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .card-subtext {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    
+    .form-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      font-size: 1.05rem;
+      color: var(--text-sub);
+      transition: color var(--transition);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 16px 44px 16px 48px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-input);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .form-input::placeholder { color: var(--text-sub); }
+
+    
+    .form-input:focus {
+      border-color: var(--primary);
+      background: rgba(139,92,246,0.08);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.18), 0 4px 20px rgba(139,92,246,0.12);
+    }
+
+    .form-input:focus + .floating-label,
+    .form-input:not(:placeholder-shown) + .floating-label {
+      top: -10px;
+      left: 12px;
+      font-size: 0.72rem;
+      padding: 0 6px;
+      color: var(--primary);
+      background: var(--bg-dark);
+      [data-theme="light"] & { background: var(--bg-dark); }
+    }
+
+    
+    .floating-label {
+      position: absolute;
+      left: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      font-family: 'Inter', sans-serif;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      background: transparent;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    
+    .form-input.valid {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px rgba(52,211,153,0.15);
+    }
+
+    
+    .form-input.error {
+      border-color: #F87171;
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.18);
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-7px); }
+      40%       { transform: translateX(7px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+
+    
+    .error-msg {
+      color: #F87171;
+      font-size: 0.78rem;
+      margin-top: 6px;
+      padding-left: 4px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      animation: slideDown 0.25s ease;
+    }
+    .error-msg.show {
+      display: flex;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    
+    .pw-toggle {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-sub);
+      font-size: 1.1rem;
+      padding: 4px;
+      transition: color var(--transition);
+      z-index: 2;
+      line-height: 1;
+    }
+    .pw-toggle:hover { color: var(--primary); }
+
+    
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      user-select: none;
+    }
+
+    .remember-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .forgot-link {
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity var(--transition);
+    }
+    .forgot-link:hover { opacity: 0.7; text-decoration: underline; }
+
+    
+    .btn-primary {
+      width: 100%;
+      padding: 15px 28px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #8B5CF6, #38BDF8);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 6px 24px rgba(139,92,246,0.4);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(139,92,246,0.5);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    
+    .btn-spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+    }
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    
+    .btn-google {
+      width: 100%;
+      padding: 13px 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.93rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .btn-google:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139,92,246,0.2);
+    }
+
+    
+    .google-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    
+    .signup-link-row {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+    .signup-link-row a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity var(--transition);
+    }
+    .signup-link-row a:hover { opacity: 0.75; text-decoration: underline; }
+
+    
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,11,26,0.85);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 1000;
+    }
+    .success-overlay.show { display: flex; }
+
+    .success-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--mint), #10B981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      box-shadow: 0 0 40px rgba(52,211,153,0.5);
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .success-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #fff;
+      animation: fadeInUp 0.5s ease 0.3s forwards;
+      opacity: 0;
+    }
+    .success-subtext {
+      color: rgba(255,255,255,0.65);
+      font-size: 0.9rem;
+      animation: fadeInUp 0.5s ease 0.45s forwards;
+      opacity: 0;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,11,26,0.75);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4), var(--shadow-glow);
+      animation: cardSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--transition), background var(--transition);
+    }
+    .modal-close:hover { background: rgba(248,113,113,0.15); color: #F87171; }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+    .modal-desc {
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .modal-success-msg {
+      background: rgba(52,211,153,0.12);
+      border: 1px solid rgba(52,211,153,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--mint);
+      font-size: 0.85rem;
+      display: none;
+      margin-top: 12px;
+    }
+    .modal-success-msg.show { display: block; }
+
+    
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(248,113,113,0.15);
+      border: 1px solid rgba(248,113,113,0.35);
+      border-radius: 14px;
+      padding: 14px 20px;
+      color: #FCA5A5;
+      font-size: 0.88rem;
+      font-family: 'Inter', sans-serif;
+      backdrop-filter: blur(20px);
+      max-width: 320px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show { transform: translateX(0); }
+    .toast.toast-success {
+      background: rgba(52,211,153,0.12);
+      border-color: rgba(52,211,153,0.35);
+      color: var(--mint);
+    }
+
+    
+    @media (max-width: 768px) {
+      body { overflow-x: hidden; overflow-y: auto; }
+      .left-panel { display: none; }
+      .right-panel { padding: 30px 16px; overflow-y: auto; }
+      .login-card { padding: 32px 24px; }
+      .card-heading { font-size: 1.6rem; }
+      .theme-toggle-btn { top: 14px; right: 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .login-card { padding: 28px 18px; }
+      .form-row { flex-direction: column; gap: 10px; align-items: flex-start; }
+    }
+
+    
+    .form-group.focused .input-icon { color: var(--primary); }
+    /* Mobile Responsiveness Overrides */
+    @media (max-width: 768px) {
+      body, html {
+        overflow-x: hidden !important;
+        width: 100% !important;
+      }
+      * {
+        max-width: 100vw;
+      }
+      .auth-box, .hero-visual, .wellness-card, .mini-float-card, .step-item, .features-grid, .hero-inner, .presets-grid, .two-col, .session-save-overlay .save-modal, .chart-container, .chart-wrapper, .calendar-grid, .preset-card, .feature-card {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .breathing-arena, .breath-circle, .glow-ring-1, .glow-ring-2, .glow-ring-3 {
+        max-width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+      }
+      .hero-inner, .steps-row, .features-grid, .two-col, .presets-grid, .stats-grid {
+        flex-direction: column !important;
+      }
+      img, svg, canvas, video {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+      .container {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+      .wellness-card { margin-left: 0 !important; margin-top: 20px !important; width: 100% !important; }
+      .mini-float-card { display: none !important; }
+      .hero-orb { max-width: 100vw !important; }
+      .chart-container, .chart-wrapper, .calendar-grid { overflow-x: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  
+  <div class="left-panel">
+    
+    <canvas id="particle-canvas"></canvas>
+
+    
+    <div class="breathing-orb"></div>
+
+    
+    <div class="left-content">
+      
+      <div class="brand-logo-large">
+        <span class="logo-emoji">🌿</span>
+        KanAura
+      </div>
+
+      
+      <p class="left-tagline">Your peaceful emotional journey continues ✨</p>
+
+      
+      <ul class="features-list">
+        <li class="feature-item">
+          <span class="feature-icon">🤖</span>
+          <div class="feature-text">
+            <h4>AI Wellness Companion</h4>
+            <p>Talk through your emotions with a compassionate AI that truly listens</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-icon">📊</span>
+          <div class="feature-text">
+            <h4>Mood Insights & Analytics</h4>
+            <p>Visualize your emotional patterns and celebrate your growth</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-icon">🧘</span>
+          <div class="feature-text">
+            <h4>Guided Meditations</h4>
+            <p>Curated sessions to calm your mind and restore inner balance</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  
+  <div class="right-panel">
+    
+    <button class="theme-toggle-btn" id="theme-toggle" onclick="ThemeManager.toggle()" title="Toggle theme">☀️</button>
+
+    
+    <div class="login-card" role="main" aria-label="Login form">
+
+      
+      <div class="card-brand">
+        <div class="card-brand-icon">🌿</div>
+        <span class="card-brand-name">KanAura</span>
+      </div>
+
+      
+      <h1 class="card-heading">Welcome Back 🌸</h1>
+      <p class="card-subtext">Continue your emotional wellness journey</p>
+
+      
+      <form id="login-form" novalidate autocomplete="on">
+
+        
+        <div class="form-group" id="email-group">
+          <div class="input-wrapper">
+            <span class="input-icon">📧</span>
+            <input
+              type="email"
+              id="email-input"
+              class="form-input"
+              placeholder=" "
+              autocomplete="email"
+              aria-label="Email address"
+              aria-describedby="email-error"
+            />
+            <label class="floating-label" for="email-input">Email address</label>
+          </div>
+          <div class="error-msg" id="email-error" role="alert">
+            <span>⚠️</span><span id="email-error-text">Please enter a valid email</span>
+          </div>
+        </div>
+
+        
+        <div class="form-group" id="password-group">
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="password-input"
+              class="form-input"
+              placeholder=" "
+              autocomplete="current-password"
+              aria-label="Password"
+              aria-describedby="password-error"
+            />
+            <label class="floating-label" for="password-input">Password</label>
+            
+            <button type="button" class="pw-toggle" id="pw-toggle" onclick="togglePassword()" title="Show/hide password" aria-label="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+          <div class="error-msg" id="password-error" role="alert">
+            <span>⚠️</span><span id="password-error-text">Password must be at least 6 characters</span>
+          </div>
+        </div>
+
+        
+        <div class="form-row">
+          <label class="remember-label">
+            <input type="checkbox" id="remember-me" />
+            Remember me
+          </label>
+          <a href="#" class="forgot-link" id="forgot-link" onclick="openForgotModal(event)">Forgot Password?</a>
+        </div>
+
+        
+        <button type="submit" class="btn-primary" id="login-btn">
+          Sign In ✨
+        </button>
+
+        
+        <div class="or-divider">or</div>
+
+        
+        <button type="button" class="btn-google" id="google-btn" onclick="signInWithGoogle()">
+          
+          <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        
+        <div class="signup-link-row">
+          New here? <a href="signup.html">Create your account 🌱</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  
+  <div class="success-overlay" id="success-overlay" aria-live="polite">
+    <div class="success-circle">✅</div>
+    <p class="success-text">You're in! 🎉</p>
+    <p class="success-subtext">Redirecting to your dashboard...</p>
+  </div>
+
+  
+  <div class="modal-overlay" id="forgot-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeForgotModal()" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="modal-title-text">🔑 Reset Password</h2>
+      <p class="modal-desc">Enter your email and we'll send you a link to reset your password.</p>
+
+      
+      <div class="form-group">
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            type="email"
+            id="reset-email-input"
+            class="form-input"
+            placeholder=" "
+            autocomplete="email"
+            aria-label="Email for password reset"
+          />
+          <label class="floating-label" for="reset-email-input">Your email address</label>
+        </div>
+        <div class="error-msg" id="reset-email-error" role="alert">
+          <span>⚠️</span><span>Please enter a valid email</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="reset-btn" onclick="sendPasswordReset()">
+        Send Reset Link 📨
+      </button>
+
+      
+      <div class="modal-success-msg" id="reset-success" role="status">
+        ✅ Reset link sent! Check your inbox (and spam folder).
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="toast" id="toast" role="alert" aria-live="assertive">
+    <span id="toast-icon">⚠️</span>
+    <span id="toast-msg">Something went wrong.</span>
+  </div>
+
+  
+  <script>
+    
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db   = firebase.firestore();
+
+    
+    ThemeManager.init();
+
+    
+    auth.onAuthStateChanged(user => {
+
+      if (user && !sessionStorage.getItem('kanaura-google-redirect')) {
+        showSuccessAndRedirect();
+      }
+    });
+
+    
+    auth.getRedirectResult().then(function(result) {
+      sessionStorage.removeItem('kanaura-google-redirect');
+      if (result && result.user) {
+        showSuccessAndRedirect();
+      }
+    }).catch(function(err) {
+      sessionStorage.removeItem('kanaura-google-redirect');
+      if (err.code && err.code !== 'auth/popup-closed-by-user') {
+        showToast(getGoogleErrorMessage(err.code));
+      }
+    });
+
+    
+    (function initParticles() {
+      const canvas = document.getElementById('particle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function createParticle() {
+        return {
+          x:    Math.random() * W,
+          y:    Math.random() * H,
+          r:    Math.random() * 3 + 1,
+          vx:   (Math.random() - 0.5) * 0.4,
+          vy:   (Math.random() - 0.5) * 0.4 - 0.2,
+          alpha: Math.random() * 0.5 + 0.2
+        };
+      }
+
+      for (let i = 0; i < 60; i++) particles.push(createParticle());
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+          ctx.fill();
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha += (Math.random() - 0.5) * 0.01;
+
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+          p.alpha = Math.max(0.1, Math.min(0.7, p.alpha));
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    
+    function addRipple(btn, e) {
+      const rect   = btn.getBoundingClientRect();
+      const x      = e.clientX - rect.left;
+      const y      = e.clientY - rect.top;
+      const size   = Math.max(rect.width, rect.height);
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${x - size/2}px;top:${y - size/2}px`;
+      btn.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    }
+
+    document.querySelectorAll('.btn-primary, .btn-google').forEach(btn => {
+      btn.addEventListener('click', e => addRipple(btn, e));
+    });
+
+    
+    document.querySelectorAll('.form-group').forEach(group => {
+      const input = group.querySelector('.form-input');
+      if (!input) return;
+      input.addEventListener('focus',  () => group.classList.add('focused'));
+      input.addEventListener('blur',   () => group.classList.remove('focused'));
+    });
+
+    
+    function showError(inputEl, errorEl, errorTextEl, msg) {
+      inputEl.classList.remove('valid');
+      inputEl.classList.add('error');
+
+      void inputEl.offsetWidth;
+      inputEl.classList.add('error');
+      errorTextEl.textContent = msg;
+      errorEl.classList.add('show');
+    }
+
+    function clearError(inputEl, errorEl) {
+      inputEl.classList.remove('error');
+      errorEl.classList.remove('show');
+    }
+
+    function markValid(inputEl) {
+      inputEl.classList.remove('error');
+      inputEl.classList.add('valid');
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    }
+
+    
+    const emailInput      = document.getElementById('email-input');
+    const emailError      = document.getElementById('email-error');
+    const emailErrorText  = document.getElementById('email-error-text');
+
+    emailInput.addEventListener('input', Utils.debounce(() => {
+      const val = emailInput.value.trim();
+      if (!val) { clearError(emailInput, emailError); return; }
+      if (!isValidEmail(val)) {
+        showError(emailInput, emailError, emailErrorText, 'Please enter a valid email address');
+      } else {
+        clearError(emailInput, emailError);
+        markValid(emailInput);
+      }
+    }, 400));
+
+    
+    const passwordInput     = document.getElementById('password-input');
+    const passwordError     = document.getElementById('password-error');
+    const passwordErrorText = document.getElementById('password-error-text');
+
+    passwordInput.addEventListener('input', Utils.debounce(() => {
+      const val = passwordInput.value;
+      if (!val) { clearError(passwordInput, passwordError); return; }
+      if (val.length < 6) {
+        showError(passwordInput, passwordError, passwordErrorText, 'Password must be at least 6 characters');
+      } else {
+        clearError(passwordInput, passwordError);
+        markValid(passwordInput);
+      }
+    }, 300));
+
+    
+    let pwVisible = false;
+    function togglePassword() {
+      pwVisible = !pwVisible;
+      passwordInput.type = pwVisible ? 'text' : 'password';
+      document.getElementById('pw-toggle').textContent = pwVisible ? '🙈' : '👁️';
+    }
+
+    
+    let toastTimer;
+    function showToast(msg, type = 'error') {
+      const toast    = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon= document.getElementById('toast-icon');
+
+      toastMsg.textContent = msg;
+      toast.className = 'toast show' + (type === 'success' ? ' toast-success' : '');
+      toastIcon.textContent = type === 'success' ? '✅' : '⚠️';
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    
+    const firebaseErrors = {
+      'auth/user-not-found':       'No account found with this email. Create one below!',
+      'auth/wrong-password':       'Incorrect password. Please try again.',
+      'auth/invalid-email':        'Please enter a valid email address.',
+      'auth/user-disabled':        'This account has been disabled. Please contact support.',
+      'auth/too-many-requests':    'Too many attempts. Please wait a moment and try again.',
+      'auth/network-request-failed':'Network error. Please check your connection.',
+      'auth/popup-closed-by-user': 'Sign-in popup was closed. Please try again.',
+      'auth/popup-blocked':        'Popup was blocked. Please allow popups for this site.',
+      'auth/account-exists-with-different-credential': 'An account already exists with a different sign-in method.',
+      'auth/invalid-credential':   'Invalid credentials. Please check your email and password.',
+    };
+
+    function getFriendlyError(code) {
+      return firebaseErrors[code] || 'Something went wrong. Please try again.';
+    }
+
+    
+    function setLoading(btnId, loading, label = 'Sign In ✨') {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.innerHTML = loading
+        ? `<span class="btn-spinner"></span> Signing in...`
+        : label;
+    }
+
+    
+    function showSuccessAndRedirect() {
+      document.getElementById('success-overlay').classList.add('show');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1800);
+    }
+
+    
+    document.getElementById('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const email    = emailInput.value.trim();
+      const password = passwordInput.value;
+      let valid      = true;
+
+      if (!email) {
+        showError(emailInput, emailError, emailErrorText, 'Email is required');
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        showError(emailInput, emailError, emailErrorText, 'Please enter a valid email address');
+        valid = false;
+      }
+
+      if (!password) {
+        showError(passwordInput, passwordError, passwordErrorText, 'Password is required');
+        valid = false;
+      } else if (password.length < 6) {
+        showError(passwordInput, passwordError, passwordErrorText, 'Password must be at least 6 characters');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const rememberMe = document.getElementById('remember-me').checked;
+      const persistence = rememberMe
+        ? firebase.auth.Auth.Persistence.LOCAL
+        : firebase.auth.Auth.Persistence.SESSION;
+
+      setLoading('login-btn', true);
+
+      try {
+        await auth.setPersistence(persistence);
+        await auth.signInWithEmailAndPassword(email, password);
+
+      } catch (err) {
+        setLoading('login-btn', false);
+        showToast(getFriendlyError(err.code));
+
+        if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+          passwordInput.classList.remove('error');
+          void passwordInput.offsetWidth;
+          passwordInput.classList.add('error');
+        }
+      }
+    });
+
+    
+    function getGoogleErrorMessage(code) {
+      const map = {
+        'auth/popup-blocked':             'Popup was blocked. Redirecting to Google…',
+        'auth/popup-closed-by-user':      'Sign-in window was closed. Please try again.',
+        'auth/unauthorized-domain':       'Domain not authorised in Firebase. Add it in Firebase Console → Authentication → Authorised Domains.',
+        'auth/operation-not-allowed':     'Google sign-in not enabled. Enable it in Firebase Console → Authentication → Sign-in methods.',
+        'auth/network-request-failed':    'Network error. Check your connection and try again.',
+        'auth/too-many-requests':         'Too many attempts. Please wait and try again.',
+        'auth/user-disabled':             'This account has been disabled.',
+        'auth/account-exists-with-different-credential': 'Account exists with a different sign-in method.',
+      };
+      return map[code] || 'Google sign-in failed (' + (code || 'unknown') + '). Please try again.';
+    }
+
+    
+    const GOOGLE_BTN_DEFAULT_HTML = document.getElementById('google-btn').innerHTML;
+
+    async function signInWithGoogle() {
+      const btn = document.getElementById('google-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="btn-spinner" style="border-top-color:#8B5CF6;border-color:rgba(139,92,246,0.2)"></span> Connecting to Google…`;
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      const REDIRECT_ERRORS = [
+        'auth/popup-blocked',
+        'auth/popup-cancelled',
+        'auth/unauthorized-domain',
+        'auth/operation-not-supported-in-this-environment',
+      ];
+
+      try {
+
+        await auth.signInWithPopup(provider);
+
+
+      } catch (err) {
+
+        if (REDIRECT_ERRORS.includes(err.code)) {
+
+          try {
+            sessionStorage.setItem('kanaura-google-redirect', '1');
+            showToast('Opening Google sign-in…', 'success');
+            await auth.signInWithRedirect(provider);
+          } catch (redirectErr) {
+            sessionStorage.removeItem('kanaura-google-redirect');
+            btn.disabled = false;
+            btn.innerHTML = GOOGLE_BTN_DEFAULT_HTML;
+            showToast(getGoogleErrorMessage(redirectErr.code));
+          }
+        } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+          btn.disabled = false;
+          btn.innerHTML = GOOGLE_BTN_DEFAULT_HTML;
+
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = GOOGLE_BTN_DEFAULT_HTML;
+          showToast(getGoogleErrorMessage(err.code));
+        }
+      }
+    }
+
+    
+    function openForgotModal(e) {
+      e.preventDefault();
+      document.getElementById('forgot-modal').classList.add('show');
+      document.getElementById('reset-email-input').value = emailInput.value || '';
+      document.getElementById('reset-success').classList.remove('show');
+      clearError(document.getElementById('reset-email-input'), document.getElementById('reset-email-error'));
+      setTimeout(() => document.getElementById('reset-email-input').focus(), 100);
+    }
+
+    function closeForgotModal() {
+      document.getElementById('forgot-modal').classList.remove('show');
+    }
+
+    document.getElementById('forgot-modal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeForgotModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeForgotModal();
+    });
+
+    async function sendPasswordReset() {
+      const resetInput = document.getElementById('reset-email-input');
+      const resetError = document.getElementById('reset-email-error');
+      const email = resetInput.value.trim();
+
+      if (!email || !isValidEmail(email)) {
+        resetInput.classList.remove('error');
+        void resetInput.offsetWidth;
+        resetInput.classList.add('error');
+        resetError.classList.add('show');
+        return;
+      }
+
+      const resetBtn = document.getElementById('reset-btn');
+      resetBtn.disabled = true;
+      resetBtn.innerHTML = '<span class="btn-spinner"></span> Sending...';
+
+      try {
+        await auth.sendPasswordResetEmail(email);
+        resetBtn.innerHTML = 'Send Reset Link 📨';
+        resetBtn.disabled = false;
+        document.getElementById('reset-success').classList.add('show');
+      } catch (err) {
+        resetBtn.disabled = false;
+        resetBtn.innerHTML = 'Send Reset Link 📨';
+        showToast(getFriendlyError(err.code));
+        closeForgotModal();
+      }
+    }
+
+    
+    document.getElementById('reset-email-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); sendPasswordReset(); }
+    });
+
+  </script>
+</body>
+</html>
