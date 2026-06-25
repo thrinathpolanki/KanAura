@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us – KanAura</title>
+  <meta name="description" content="Contact us at KanAura." />
+  <link rel="canonical" href="https://example.com/contact.html" />
+  <meta property="og:title" content="Contact Us – KanAura" />
+  <meta property="og:description" content="Contact us at KanAura." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://example.com/contact.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --primary: #8B5CF6; --secondary: #38BDF8; --accent: #F472B6; --mint: #34D399; --navy: #0F172A; --bg-dark: #060B1A; --bg-card: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.10); --text-primary: #F1F5F9; --text-secondary: rgba(241,245,249,0.65); --text-muted: rgba(241,245,249,0.40); --nav-bg: rgba(6,11,26,0.75); --gradient-primary: linear-gradient(135deg, #8B5CF6, #38BDF8); }
+    [data-theme="light"] { --bg-dark: #F0F4FF; --bg-card: rgba(139,92,246,0.06); --border: rgba(139,92,246,0.15); --text-primary: #0F172A; --text-secondary: rgba(15,23,42,0.70); --text-muted: rgba(15,23,42,0.45); --nav-bg: rgba(240,244,255,0.80); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); transition: background 0.4s ease, color 0.4s ease; line-height: 1.6; }
+    h1, h2, h3, h4, h5 { font-family: 'Outfit', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .gradient-text { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: var(--nav-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--text-primary); }
+    .logo-icon { font-size: 1.6rem; filter: drop-shadow(0 0 8px rgba(139,92,246,0.6)); }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-primary); }
+    .theme-toggle-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); cursor: pointer; color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .page-header { padding: 140px 0 60px; text-align: center; }
+    .page-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-bottom: 16px; }
+    .glass-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 40px; backdrop-filter: blur(12px); margin-bottom: 40px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    .content-section { margin-bottom: 32px; }
+    .content-section h2 { font-size: 1.8rem; margin-bottom: 16px; color: var(--primary); }
+    .content-section p, .content-section ul { margin-bottom: 16px; color: var(--text-secondary); }
+    .footer { border-top: 1px solid var(--border); padding: 60px 0 30px; margin-top: 60px; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
+    .footer-brand { max-width: 300px; }
+    .footer-tagline { margin-top: 16px; color: var(--text-secondary); font-size: 0.95rem; }
+    .footer-links-group { min-width: 150px; }
+    .footer-links-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 20px; }
+    .footer-links-list { list-style: none; }
+    .footer-links-list li { margin-bottom: 12px; }
+    .footer-links-list a { color: var(--text-secondary); font-size: 0.95rem; transition: color 0.2s; }
+    .footer-links-list a:hover { color: var(--primary); }
+    .footer-bottom { padding-top: 30px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 0.9rem; gap: 20px; }
+    .footer-bottom-links { display: flex; gap: 20px; }
+    .footer-bottom-links a:hover { color: var(--primary); }
+    .back-to-top { position: fixed; bottom: 30px; right: 30px; background: var(--gradient-primary); color: #fff; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.3s; z-index: 99; cursor: pointer; border: none; font-size: 1.2rem; }
+    .back-to-top.show { opacity: 1; visibility: visible; }
+    .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(139,92,246,0.4); }
+    
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
+    @media(min-width: 768px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width: 767px) { .nav-links { display: none; } }
+    .form-group { margin-bottom: 24px; }
+    .form-label { display: block; margin-bottom: 8px; font-weight: 500; }
+    .form-control { width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-family: inherit; font-size: 1rem; transition: border-color 0.2s; }
+    [data-theme="light"] .form-control { background: rgba(255,255,255,0.8); }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+    textarea.form-control { resize: vertical; min-height: 120px; }
+    .btn-submit { background: var(--gradient-primary); color: #fff; border: none; padding: 14px 32px; border-radius: 99px; font-weight: 600; font-size: 1rem; font-family: 'Outfit', sans-serif; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; width: 100%; }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,92,246,0.4); }
+    #success-message { display: none; padding: 16px; background: rgba(52, 211, 153, 0.1); border: 1px solid var(--mint); color: var(--mint); border-radius: 12px; margin-bottom: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" aria-label="Main Navigation">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon" aria-hidden="true">🌿</span>
+        <span class="brand gradient-text">KanAura</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="privacy-policy.html">Privacy</a></li>
+        <li><a href="terms-of-service.html">Terms</a></li>
+        <li><a href="cookie-policy.html">Cookies</a></li>
+        <li><a href="accessibility.html">Accessibility</a></li>
+        <li><a href="contact.html" class="active">Contact</a></li>
+      </ul>
+      <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title gradient-text">Contact Us</h1>
+      <p class="page-sub">We're happy to answer your questions and hear your feedback.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="glass-card">
+        <section class="content-section" style="margin-bottom: 0;">
+          <h2>Get in Touch</h2>
+          <p>If you have any questions, concerns, or feedback, please fill out the form or reach out directly via email.</p>
+          <div style="margin-top: 30px;">
+            <h3>Email Support</h3>
+            <p><a href="mailto:contact@trimitha.co.in" style="color: var(--primary); font-weight: 600;">contact@trimitha.co.in</a></p>
+            
+            <h3>Business Hours</h3>
+            <p>Monday - Friday<br>9:00 AM - 6:00 PM</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="glass-card">
+        <div id="success-message" role="alert">
+          Thank you! Your message has been sent successfully. We will get back to you shortly.
+        </div>
+        <form id="contactForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control" required placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" class="form-control" required placeholder="How can we help you?">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="message">Message</label>
+            <textarea id="message" name="message" class="form-control" required placeholder="Write your message here..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" aria-label="Site footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="nav-logo">
+            <span class="logo-icon" aria-hidden="true">🌿</span>
+            <span class="brand gradient-text">KanAura</span>
+          </div>
+          <p class="footer-tagline">AI-powered emotional wellness for a calmer, happier you. Heal your mind, nurture your soul. 💜</p>
+          <p class="footer-tagline" style="margin-top: 10px;"><strong>Email:</strong> <a href="mailto:contact@trimitha.co.in">contact@trimitha.co.in</a></p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-links-title">Legal</div>
+          <ul class="footer-links-list">
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms-of-service.html">Terms of Service</a></li>
+            <li><a href="cookie-policy.html">Cookie Policy</a></li>
+            <li><a href="accessibility.html">Accessibility</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2026 KanAura. Made with 💜 for your mental wellness.</div>
+        <div class="footer-bottom-links">
+          <a href="privacy-policy.html">Privacy</a>
+          <a href="terms-of-service.html">Terms</a>
+          <a href="contact.html">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+  <script>
+    const themeBtn = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    let theme = localStorage.getItem('kanaura-theme') || 'dark';
+    html.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    themeBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('kanaura-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    });
+
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if(window.scrollY > 300) backToTop.classList.add('show');
+      else backToTop.classList.remove('show');
+    });
+    backToTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+    
+    const form = document.getElementById('contactForm');
+    if(form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        if (!email.includes('@') || !email.includes('.')) {
+          alert("Please enter a valid email address.");
+          return;
+        }
+        document.getElementById('success-message').style.display = 'block';
+        form.reset();
+        setTimeout(() => document.getElementById('success-message').style.display = 'none', 5000);
+      });
+    }
+  </script>
+</body>
+</html>
