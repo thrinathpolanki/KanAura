@@ -1,4 +1,4 @@
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEctRtJ0laBKxq6yo5UcmKKTiGZ9sf715I8ad2L2jXT1aM5sldJC6N-A1W4l7Xldxh4g/exec";
+const APPS_SCRIPT_URL = ""; ?? //Paste the Google AppScript Web App Url Here 
 
 const APP_CONFIG = {
   name: "KanAura",
